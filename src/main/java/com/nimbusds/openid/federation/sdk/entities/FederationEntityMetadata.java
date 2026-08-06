@@ -359,18 +359,53 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
         }
 
 
+        /**
+         * Gets the entity organisation name. Corresponds to the {@code organization_name} metadata
+         * field, with no language tag.
+         *
+         * @return The name of the organisation owning the entity, {@code null} if not specified.
+         */
         @Override
         public String getOrganizationName() {
+
                 return getOrganizationName(null);
         }
 
 
         /**
-         * Sets the entity organisation name. Corresponds to the {@code organization_name} metadata
-         * field.
+         * Gets the entity organisation name. Corresponds to the {@code organization_name} metadata
+         * field, with an optional language tag.
          *
-         * @param organizationName The name of the entity owning the entity, {@code null} if not
-         *                         specified.
+         * @param langTag The language tag of the entry, {@code null} to get the non-tagged entry.
+         *
+         * @return The name of the organisation owning the entity, {@code null} if not specified.
+         */
+        @Override
+        public String getOrganizationName(final LangTag langTag) {
+
+                return organizationNameEntries.get(langTag);
+        }
+
+
+        /**
+         * Gets the entity organisation name entries. Corresponds to the {@code organization_name}
+         * metadata field.
+         *
+         * @return The entity organisation name entries, empty map if none.
+         */
+        @Override
+        public Map<LangTag, String> getOrganizationNameEntries() {
+
+                return organizationNameEntries;
+        }
+
+
+        /**
+         * Sets the entity organisation name. Corresponds to the {@code organization_name} metadata
+         * field, with no language tag.
+         *
+         * @param organizationName The name of the organisation owning the entity, {@code null} if
+         *                         not specified.
          */
         public void setOrganizationName(final String organizationName) {
 
@@ -378,20 +413,64 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
         }
 
 
+        /**
+         * Sets the entity organisation name. Corresponds to the {@code organization_name} metadata
+         * field, with an optional language tag.
+         *
+         * @param organizationName The name of the organisation owning the entity. Must not be
+         *                         {@code null}.
+         * @param langTag          The language tag, {@code null} if not specified.
+         */
         public void setOrganizationName(final String organizationName, final LangTag langTag) {
 
                 organizationNameEntries.put(langTag, organizationName);
         }
 
 
+        /**
+         * Gets the entity display name. Corresponds to the {@code display_name} metadata field,
+         * with no language tag.
+         *
+         * @return The display name of the entity, {@code null} if not specified.
+         */
         @Override
         public String getDisplayName() {
+
                 return getDisplayName(null);
         }
 
 
         /**
-         * Sets the entity display name. Corresponds to the {@code display_name} metadata field.
+         * Gets the entity display name. Corresponds to the {@code display_name} metadata field,
+         * with an optional language tag.
+         *
+         * @param langTag The language tag of the entry, {@code null} to get the non-tagged entry.
+         *
+         * @return The display name of the entity, {@code null} if not specified.
+         */
+        @Override
+        public String getDisplayName(final LangTag langTag) {
+
+                return displayNameEntries.get(langTag);
+        }
+
+
+        /**
+         * Gets the entity display name entries. Corresponds to the {@code display_name} metadata
+         * field.
+         *
+         * @return The entity display name entries, empty map if none.
+         */
+        @Override
+        public Map<LangTag, String> getDisplayNameEntries() {
+
+                return displayNameEntries;
+        }
+
+
+        /**
+         * Sets the entity display name. Corresponds to the {@code display_name} metadata field,
+         * with no language tag.
          *
          * @param displayName The display name of the entity, {@code null} if not specified.
          */
@@ -401,20 +480,63 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
         }
 
 
+        /**
+         * Sets the entity display name. Corresponds to the {@code display_name} metadata field,
+         * with an optional language tag.
+         *
+         * @param displayName The display name of the entity. Must not be {@code null}.
+         * @param langTag      The language tag, {@code null} if not specified.
+         */
         public void setDisplayName(final String displayName, final LangTag langTag) {
 
                 displayNameEntries.put(langTag, displayName);
         }
 
 
+        /**
+         * Gets the entity description. Corresponds to the {@code description} metadata field, with
+         * no language tag.
+         *
+         * @return The description of the entity, {@code null} if not specified.
+         */
         @Override
         public String getDescription() {
+
                 return getDescription(null);
         }
 
 
         /**
-         * Sets the entity description. Corresponds to the {@code description} metadata field.
+         * Gets the entity description. Corresponds to the {@code description} metadata field, with
+         * an optional language tag.
+         *
+         * @param langTag The language tag of the entry, {@code null} to get the non-tagged entry.
+         *
+         * @return The description of the entity, {@code null} if not specified.
+         */
+        @Override
+        public String getDescription(final LangTag langTag) {
+
+                return descriptionEntries.get(langTag);
+        }
+
+
+        /**
+         * Gets the entity description entries. Corresponds to the {@code description} metadata
+         * field.
+         *
+         * @return The entity description entries, empty map if none.
+         */
+        @Override
+        public Map<LangTag, String> getDescriptionEntries() {
+
+                return descriptionEntries;
+        }
+
+
+        /**
+         * Sets the entity description. Corresponds to the {@code description} metadata field, with
+         * no language tag.
          *
          * @param description The description of the entity, {@code null} if not specified.
          */
@@ -424,23 +546,65 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
         }
 
 
+        /**
+         * Sets the entity description. Corresponds to the {@code description} metadata field, with
+         * an optional language tag.
+         *
+         * @param description The description of the entity. Must not be {@code null}.
+         * @param langTag      The language tag, {@code null} if not specified.
+         */
         public void setDescription(final String description, final LangTag langTag) {
 
                 descriptionEntries.put(langTag, description);
         }
 
 
+        /**
+         * Gets the entity keywords. Corresponds to the {@code keywords} metadata field, with no
+         * language tag.
+         *
+         * @return The keywords, {@code null} if not specified.
+         */
         @Override
         public List<String> getKeywords() {
+
                 return getKeywords(null);
         }
 
 
         /**
-         * Sets the entity keywords. Corresponds to the {@code keywords} metadata field.
+         * Gets the entity keywords. Corresponds to the {@code keywords} metadata field, with an
+         * optional language tag.
          *
-         * @param keywords The keywords, such as tags, categories and labels, {@code null} if not
-         *                 specified.
+         * @param langTag The language tag of the entry, {@code null} to get the non-tagged entry.
+         *
+         * @return The keywords, {@code null} if not specified.
+         */
+        @Override
+        public List<String> getKeywords(final LangTag langTag) {
+
+                List<String> value = keywordsEntries.get(langTag);
+                return value != null ? Collections.unmodifiableList(value) : null;
+        }
+
+
+        /**
+         * Gets the entity keywords entries. Corresponds to the {@code keywords} metadata field.
+         *
+         * @return The entity keywords entries, empty map if none.
+         */
+        @Override
+        public Map<LangTag, List<String>> getKeywordsEntries() {
+
+                return keywordsEntries;
+        }
+
+
+        /**
+         * Sets the entity keywords. Corresponds to the {@code keywords} metadata field, with no
+         * language tag.
+         *
+         * @param keywords The keywords, {@code null} if not specified.
          */
         public void setKeywords(final List<String> keywords) {
 
@@ -448,23 +612,66 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
         }
 
 
+        /**
+         * Sets the entity keywords. Corresponds to the {@code keywords} metadata field, with an
+         * optional language tag.
+         *
+         * @param keywords The keywords. Must not be {@code null}.
+         * @param langTag   The language tag, {@code null} if not specified.
+         */
         public void setKeywords(final List<String> keywords, final LangTag langTag) {
+
                 CollectionUtils.ensureNonNullItems(keywords);
                 keywordsEntries.put(langTag, keywords);
         }
 
 
+        /**
+         * Gets the entity contacts. Corresponds to the {@code contacts} metadata field, with no
+         * language tag.
+         *
+         * @return The contacts, {@code null} if not specified.
+         */
         @Override
         public List<String> getContacts() {
+
                 return getContacts(null);
         }
 
 
         /**
-         * Sets the entity contacts. Corresponds to the {@code contacts} metadata field.
+         * Gets the entity contacts. Corresponds to the {@code contacts} metadata field, with an
+         * optional language tag.
          *
-         * @param contacts The contacts, such as names, e-mail addresses and phone numbers,
-         *                 {@code null} if not specified.
+         * @param langTag The language tag of the entry, {@code null} to get the non-tagged entry.
+         *
+         * @return The contacts, {@code null} if not specified.
+         */
+        @Override
+        public List<String> getContacts(final LangTag langTag) {
+
+                List<String> value = contactsEntries.get(langTag);
+                return value != null ? Collections.unmodifiableList(value) : null;
+        }
+
+
+        /**
+         * Gets the entity contacts entries. Corresponds to the {@code contacts} metadata field.
+         *
+         * @return The entity contacts entries, empty map if none.
+         */
+        @Override
+        public Map<LangTag, List<String>> getContactsEntries() {
+
+                return contactsEntries;
+        }
+
+
+        /**
+         * Sets the entity contacts. Corresponds to the {@code contacts} metadata field, with no
+         * language tag.
+         *
+         * @param contacts The contacts, {@code null} if not specified.
          */
         public void setContacts(final List<String> contacts) {
 
@@ -472,20 +679,63 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
         }
 
 
+        /**
+         * Sets the entity contacts. Corresponds to the {@code contacts} metadata field, with an
+         * optional language tag.
+         *
+         * @param contacts The contacts. Must not be {@code null}.
+         * @param langTag   The language tag, {@code null} if not specified.
+         */
         public void setContacts(final List<String> contacts, final LangTag langTag) {
+
                 CollectionUtils.ensureNonNullItems(contacts);
                 contactsEntries.put(langTag, contacts);
         }
 
 
+        /**
+         * Gets the entity logo URI. Corresponds to the {@code logo_uri} metadata field, with no
+         * language tag.
+         *
+         * @return The logo URI, {@code null} if not specified.
+         */
         @Override
         public URI getLogoURI() {
+
                 return getLogoURI(null);
         }
 
 
         /**
-         * Sets the entity logo URI. Corresponds to the {@code logo_uri} metadata field.
+         * Gets the entity logo URI. Corresponds to the {@code logo_uri} metadata field, with an
+         * optional language tag.
+         *
+         * @param langTag The language tag of the entry, {@code null} to get the non-tagged entry.
+         *
+         * @return The logo URI, {@code null} if not specified.
+         */
+        @Override
+        public URI getLogoURI(final LangTag langTag) {
+
+                return logoURIEntries.get(langTag);
+        }
+
+
+        /**
+         * Gets the entity logo URI entries. Corresponds to the {@code logo_uri} metadata field.
+         *
+         * @return The entity logo URI entries, empty map if none.
+         */
+        @Override
+        public Map<LangTag, URI> getLogoURIEntries() {
+
+                return logoURIEntries;
+        }
+
+
+        /**
+         * Sets the entity logo URI. Corresponds to the {@code logo_uri} metadata field, with no
+         * language tag.
          *
          * @param logoURI The logo URI, {@code null} if not specified.
          */
@@ -495,21 +745,63 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
         }
 
 
+        /**
+         * Sets the entity logo URI. Corresponds to the {@code logo_uri} metadata field, with an
+         * optional language tag.
+         *
+         * @param logoURI The logo URI. Must not be {@code null}.
+         * @param langTag  The language tag, {@code null} if not specified.
+         */
         public void setLogoURI(final URI logoURI, final LangTag langTag) {
 
                 logoURIEntries.put(langTag, logoURI);
         }
 
 
+        /**
+         * Gets the entity information URI. Corresponds to the {@code information_uri} metadata
+         * field, with no language tag.
+         *
+         * @return The additional information URI, {@code null} if not specified.
+         */
         @Override
         public URI getInformationURI() {
+
                 return getInformationURI(null);
         }
 
 
         /**
+         * Gets the entity information URI. Corresponds to the {@code information_uri} metadata
+         * field, with an optional language tag.
+         *
+         * @param langTag The language tag of the entry, {@code null} to get the non-tagged entry.
+         *
+         * @return The additional information URI, {@code null} if not specified.
+         */
+        @Override
+        public URI getInformationURI(final LangTag langTag) {
+
+                return informationURIEntries.get(langTag);
+        }
+
+
+        /**
+         * Gets the entity information URI entries. Corresponds to the {@code information_uri}
+         * metadata field.
+         *
+         * @return The entity information URI entries, empty map if none.
+         */
+        @Override
+        public Map<LangTag, URI> getInformationURIEntries() {
+
+                return informationURIEntries;
+        }
+
+
+        /**
          * Sets the entity information URI. Corresponds to the {@code information_uri} metadata
-         * field.
+         * field, with no language tag.
          *
          * @param informationURI The additional information URI, {@code null} if not specified.
          */
@@ -519,20 +811,62 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
         }
 
 
+        /**
+         * Sets the entity information URI. Corresponds to the {@code information_uri} metadata
+         * field, with an optional language tag.
+         *
+         * @param informationURI The additional information URI. Must not be {@code null}.
+         * @param langTag         The language tag, {@code null} if not specified.
+         */
         public void setInformationURI(final URI informationURI, final LangTag langTag) {
 
                 informationURIEntries.put(langTag, informationURI);
         }
 
 
+        /**
+         * Gets the entity policy URI. Corresponds to the {@code policy_uri} metadata field, with no
+         * language tag.
+         *
+         * @return The conditions and policies documentation URI, {@code null} if not specified.
+         */
         @Override
         public URI getPolicyURI() {
+
                 return getPolicyURI(null);
         }
 
 
         /**
-         * Sets the entity policy URI. Corresponds to the {@code policy_uri} metadata field.
+         * Gets the entity policy URI. Corresponds to the {@code policy_uri} metadata field, with an
+         * optional language tag.
+         *
+         * @param langTag The language tag of the entry, {@code null} to get the non-tagged entry.
+         *
+         * @return The conditions and policies documentation URI, {@code null} if not specified.
+         */
+        @Override
+        public URI getPolicyURI(final LangTag langTag) {
+
+                return policyURIEntries.get(langTag);
+        }
+
+
+        /**
+         * Gets the entity policy URI entries. Corresponds to the {@code policy_uri} metadata field.
+         *
+         * @return The entity policy URI entries, empty map if none.
+         */
+        @Override
+        public Map<LangTag, URI> getPolicyURIEntries() {
+
+                return policyURIEntries;
+        }
+
+
+        /**
+         * Sets the entity policy URI. Corresponds to the {@code policy_uri} metadata field, with no
+         * language tag.
          *
          * @param policyURI The conditions and policies documentation URI, {@code null} if not
          *                  specified.
@@ -543,20 +877,63 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
         }
 
 
+        /**
+         * Sets the entity policy URI. Corresponds to the {@code policy_uri} metadata field, with an
+         * optional language tag.
+         *
+         * @param policyURI The conditions and policies documentation URI. Must not be {@code null}.
+         * @param langTag    The language tag, {@code null} if not specified.
+         */
         public void setPolicyURI(final URI policyURI, final LangTag langTag) {
 
                 policyURIEntries.put(langTag, policyURI);
         }
 
 
+        /**
+         * Gets the organisation URI. Corresponds to the {@code organization_uri} metadata field,
+         * with no language tag.
+         *
+         * @return The organisation web page URI, {@code null} if not specified.
+         */
         @Override
         public URI getOrganizationURI() {
+
                 return getOrganizationURI(null);
         }
 
 
         /**
-         * Sets the organisation URI. Corresponds to the {@code organisation_uri} metadata field.
+         * Gets the organisation URI. Corresponds to the {@code organization_uri} metadata field,
+         * with an optional language tag.
+         *
+         * @param langTag The language tag of the entry, {@code null} to get the non-tagged entry.
+         *
+         * @return The organisation web page URI, {@code null} if not specified.
+         */
+        @Override
+        public URI getOrganizationURI(final LangTag langTag) {
+
+                return organizationURIEntries.get(langTag);
+        }
+
+
+        /**
+         * Gets the organisation URI entries. Corresponds to the {@code organization_uri} metadata
+         * field.
+         *
+         * @return The organisation URI entries, empty map if none.
+         */
+        @Override
+        public Map<LangTag, URI> getOrganizationURIEntries() {
+
+                return organizationURIEntries;
+        }
+
+
+        /**
+         * Sets the organisation URI. Corresponds to the {@code organization_uri} metadata field,
+         * with no language tag.
          *
          * @param organizationURI The organisation web page URI, {@code null} if not specified.
          */
@@ -566,102 +943,16 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
         }
 
 
+        /**
+         * Sets the organisation URI. Corresponds to the {@code organization_uri} metadata field,
+         * with an optional language tag.
+         *
+         * @param organizationURI The organisation web page URI. Must not be {@code null}.
+         * @param langTag          The language tag, {@code null} if not specified.
+         */
         public void setOrganizationURI(final URI organizationURI, final LangTag langTag) {
 
                 organizationURIEntries.put(langTag, organizationURI);
-        }
-
-
-        @Override
-        public String getOrganizationName(final LangTag langTag) {
-                return organizationNameEntries.get(langTag);
-        }
-
-        @Override
-        public Map<LangTag, String> getOrganizationNameEntries() {
-                return organizationNameEntries;
-        }
-
-        @Override
-        public String getDisplayName(final LangTag langTag) {
-                return displayNameEntries.get(langTag);
-        }
-
-        @Override
-        public Map<LangTag, String> getDisplayNameEntries() {
-                return displayNameEntries;
-        }
-
-        @Override
-        public String getDescription(final LangTag langTag) {
-                return descriptionEntries.get(langTag);
-        }
-
-        @Override
-        public Map<LangTag, String> getDescriptionEntries() {
-                return descriptionEntries;
-        }
-
-        @Override
-        public List<String> getKeywords(final LangTag langTag) {
-                List<String> keywords = keywordsEntries.get(langTag);
-                return keywords != null ? Collections.unmodifiableList(keywords) : null;
-        }
-
-        @Override
-        public Map<LangTag, List<String>> getKeywordsEntries() {
-                return keywordsEntries;
-        }
-
-        @Override
-        public List<String> getContacts(final LangTag langTag) {
-                List<String> contacts = contactsEntries.get(langTag);
-                return contacts != null ? Collections.unmodifiableList(contacts) : null;
-        }
-
-        @Override
-        public Map<LangTag, List<String>> getContactsEntries() {
-                return contactsEntries;
-        }
-
-        @Override
-        public URI getLogoURI(final LangTag langTag) {
-                return logoURIEntries.get(langTag);
-        }
-
-        @Override
-        public Map<LangTag, URI> getLogoURIEntries() {
-                return logoURIEntries;
-        }
-
-        @Override
-        public URI getInformationURI(final LangTag langTag) {
-                return informationURIEntries.get(langTag);
-        }
-
-        @Override
-        public Map<LangTag, URI> getInformationURIEntries() {
-                return informationURIEntries;
-        }
-
-        @Override
-        public URI getPolicyURI(final LangTag langTag) {
-                return policyURIEntries.get(langTag);
-        }
-
-        @Override
-        public Map<LangTag, URI> getPolicyURIEntries() {
-                return policyURIEntries;
-        }
-
-        @Override
-        public URI getOrganizationURI(final LangTag langTag) {
-                return organizationURIEntries.get(langTag);
-        }
-
-        @Override
-        public Map<LangTag, URI> getOrganizationURIEntries() {
-                return organizationURIEntries;
         }
 
 
@@ -709,6 +1000,10 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
 
         /**
          * Puts the specified language-tagged entries into a JSON object.
+         *
+         * @param jsonObject    The JSON object. Must not be {@code null}.
+         * @param parameterName The metadata parameter name. Must not be {@code null}.
+         * @param entries       The language-tagged entries. Must not be {@code null}.
          */
         private static void putLangTaggedEntries(final JSONObject jsonObject,
                                                  final String parameterName,
@@ -730,11 +1025,27 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
         }
 
 
+        /**
+         * Returns the metadata parameter name with an optional language tag.
+         *
+         * @param parameterName The metadata parameter name. Must not be {@code null}.
+         * @param langTag       The language tag, {@code null} if not specified.
+         *
+         * @return The metadata parameter name.
+         */
         private static String getParameterName(final String parameterName, final LangTag langTag) {
                 return langTag == null ? parameterName : parameterName + "#" + langTag;
         }
 
 
+        /**
+         * Returns whether the specified metadata parameter name is registered, including
+         * language-tagged variants of the informational metadata parameters.
+         *
+         * @param name The metadata parameter name. Must not be {@code null}.
+         *
+         * @return {@code true} if registered, else {@code false}.
+         */
         private static boolean isRegisteredParameterName(final String name) {
                 if (getRegisteredParameterNames().contains(name)) {
                         return true;
