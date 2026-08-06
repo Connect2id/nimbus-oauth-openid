@@ -19,6 +19,7 @@ package com.nimbusds.openid.federation.sdk.entities;
 
 
 import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.langtag.LangTag;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
 import net.minidev.json.JSONObject;
@@ -419,4 +420,180 @@ class FederationEntityMetadataTest {
                 }
         }
 
+        @Test
+        void languageTaggedInformationalMetadata_isolationBetweenTags()
+                throws Exception {
+
+                LangTag de = LangTag.parse("de");
+                LangTag fr = LangTag.parse("fr");
+                FederationEntityMetadata metadata = new FederationEntityMetadata();
+
+                metadata.setOrganizationName("Organisation", de);
+                metadata.setDisplayName("Anzeigename", de);
+                metadata.setDescription("Beschreibung", de);
+                metadata.setKeywords(Arrays.asList("Stichwort", "Kategorie"), de);
+                metadata.setContacts(Collections.singletonList("kontakt@example.com"), de);
+                metadata.setLogoURI(URI.create("https://example.com/de/logo.png"), de);
+                metadata.setPolicyURI(URI.create("https://example.com/de/policy"), de);
+                metadata.setInformationURI(URI.create("https://example.com/de/info"), de);
+                metadata.setOrganizationURI(URI.create("https://example.com/de"), de);
+
+                metadata.setOrganizationName("Organisation française", fr);
+                metadata.setDisplayName("Nom affiché", fr);
+                metadata.setDescription("Description française", fr);
+                metadata.setKeywords(Arrays.asList("mot-clé", "catégorie"), fr);
+                metadata.setContacts(Collections.singletonList("contact-fr@example.com"), fr);
+                metadata.setLogoURI(URI.create("https://example.com/fr/logo.png"), fr);
+                metadata.setPolicyURI(URI.create("https://example.com/fr/policy"), fr);
+                metadata.setInformationURI(URI.create("https://example.com/fr/info"), fr);
+                metadata.setOrganizationURI(URI.create("https://example.com/fr"), fr);
+
+                JSONObject jsonObject = metadata.toJSONObject();
+                assertEquals("Organisation", jsonObject.get("organization_name#de"));
+                assertEquals("Anzeigename", jsonObject.get("display_name#de"));
+                assertEquals("Beschreibung", jsonObject.get("description#de"));
+                assertEquals(Arrays.asList("Stichwort", "Kategorie"),
+                        JSONObjectUtils.getStringList(jsonObject, "keywords#de"));
+                assertEquals(Collections.singletonList("kontakt@example.com"),
+                        JSONObjectUtils.getStringList(jsonObject, "contacts#de"));
+                assertEquals("https://example.com/de/logo.png", jsonObject.get("logo_uri#de"));
+                assertEquals("https://example.com/de/policy", jsonObject.get("policy_uri#de"));
+                assertEquals("https://example.com/de/info", jsonObject.get("information_uri#de"));
+                assertEquals("https://example.com/de", jsonObject.get("organization_uri#de"));
+                assertEquals("Organisation française", jsonObject.get("organization_name#fr"));
+                assertEquals("Nom affiché", jsonObject.get("display_name#fr"));
+                assertEquals("Description française", jsonObject.get("description#fr"));
+                assertEquals(Arrays.asList("mot-clé", "catégorie"),
+                        JSONObjectUtils.getStringList(jsonObject, "keywords#fr"));
+                assertEquals(Collections.singletonList("contact-fr@example.com"),
+                        JSONObjectUtils.getStringList(jsonObject, "contacts#fr"));
+                assertEquals("https://example.com/fr/logo.png", jsonObject.get("logo_uri#fr"));
+                assertEquals("https://example.com/fr/policy", jsonObject.get("policy_uri#fr"));
+                assertEquals("https://example.com/fr/info", jsonObject.get("information_uri#fr"));
+                assertEquals("https://example.com/fr", jsonObject.get("organization_uri#fr"));
+
+                ReadOnlyFederationEntityMetadata parsed =
+                        FederationEntityMetadata.parse(jsonObject);
+                assertEquals("Organisation", parsed.getOrganizationName(de));
+                assertEquals("Anzeigename", parsed.getDisplayName(de));
+                assertEquals("Beschreibung", parsed.getDescription(de));
+                assertEquals(Arrays.asList("Stichwort", "Kategorie"), parsed.getKeywords(de));
+                assertEquals(Collections.singletonList("kontakt@example.com"), parsed.getContacts(de));
+                assertEquals(URI.create("https://example.com/de/logo.png"), parsed.getLogoURI(de));
+                assertEquals(URI.create("https://example.com/de/policy"), parsed.getPolicyURI(de));
+                assertEquals(URI.create("https://example.com/de/info"), parsed.getInformationURI(de));
+                assertEquals(URI.create("https://example.com/de"), parsed.getOrganizationURI(de));
+
+                assertEquals("Organisation française", parsed.getOrganizationName(fr));
+                assertEquals("Nom affiché", parsed.getDisplayName(fr));
+                assertEquals("Description française", parsed.getDescription(fr));
+                assertEquals(Arrays.asList("mot-clé", "catégorie"), parsed.getKeywords(fr));
+                assertEquals(Collections.singletonList("contact-fr@example.com"), parsed.getContacts(fr));
+                assertEquals(URI.create("https://example.com/fr/logo.png"), parsed.getLogoURI(fr));
+                assertEquals(URI.create("https://example.com/fr/policy"), parsed.getPolicyURI(fr));
+                assertEquals(URI.create("https://example.com/fr/info"), parsed.getInformationURI(fr));
+                assertEquals(URI.create("https://example.com/fr"), parsed.getOrganizationURI(fr));
+
+                assertEquals(2, parsed.getOrganizationNameEntries().size());
+                assertEquals(2, parsed.getDisplayNameEntries().size());
+                assertEquals(2, parsed.getDescriptionEntries().size());
+                assertEquals(2, parsed.getKeywordsEntries().size());
+                assertEquals(2, parsed.getContactsEntries().size());
+                assertEquals(2, parsed.getLogoURIEntries().size());
+                assertEquals(2, parsed.getPolicyURIEntries().size());
+                assertEquals(2, parsed.getInformationURIEntries().size());
+                assertEquals(2, parsed.getOrganizationURIEntries().size());
+                assertTrue(parsed.getCustomFields().isEmpty());
+        }
+
+
+        @Test
+        void languageTaggedInformationalMetadata_isolationBetweenNonTaggedAndTagged()
+                throws Exception {
+
+                LangTag de = LangTag.parse("de");
+                FederationEntityMetadata metadata = new FederationEntityMetadata();
+
+                metadata.setOrganizationName("Organization");
+                metadata.setDisplayName("Display name");
+                metadata.setDescription("Description");
+                metadata.setKeywords(Arrays.asList("keyword", "category"));
+                metadata.setContacts(Collections.singletonList("contact@example.com"));
+                metadata.setLogoURI(URI.create("https://example.com/logo.png"));
+                metadata.setPolicyURI(URI.create("https://example.com/policy"));
+                metadata.setInformationURI(URI.create("https://example.com/info"));
+                metadata.setOrganizationURI(URI.create("https://example.com"));
+
+                metadata.setOrganizationName("Organisation", de);
+                metadata.setDisplayName("Anzeigename", de);
+                metadata.setDescription("Beschreibung", de);
+                metadata.setKeywords(Arrays.asList("Stichwort", "Kategorie"), de);
+                metadata.setContacts(Collections.singletonList("kontakt@example.com"), de);
+                metadata.setLogoURI(URI.create("https://example.com/de/logo.png"), de);
+                metadata.setPolicyURI(URI.create("https://example.com/de/policy"), de);
+                metadata.setInformationURI(URI.create("https://example.com/de/info"), de);
+                metadata.setOrganizationURI(URI.create("https://example.com/de"), de);
+
+                JSONObject jsonObject = metadata.toJSONObject();
+                assertEquals("Organization", jsonObject.get("organization_name"));
+                assertEquals("Display name", jsonObject.get("display_name"));
+                assertEquals("Description", jsonObject.get("description"));
+                assertEquals(Arrays.asList("keyword", "category"),
+                             JSONObjectUtils.getStringList(jsonObject, "keywords"));
+                assertEquals(Collections.singletonList("contact@example.com"),
+                             JSONObjectUtils.getStringList(jsonObject, "contacts"));
+                assertEquals("https://example.com/logo.png", jsonObject.get("logo_uri"));
+                assertEquals("https://example.com/policy", jsonObject.get("policy_uri"));
+                assertEquals("https://example.com/info", jsonObject.get("information_uri"));
+                assertEquals("https://example.com", jsonObject.get("organization_uri"));
+
+                assertEquals("Organisation", jsonObject.get("organization_name#de"));
+                assertEquals("Anzeigename", jsonObject.get("display_name#de"));
+                assertEquals("Beschreibung", jsonObject.get("description#de"));
+                assertEquals(Arrays.asList("Stichwort", "Kategorie"),
+                             JSONObjectUtils.getStringList(jsonObject, "keywords#de"));
+                assertEquals(Collections.singletonList("kontakt@example.com"),
+                             JSONObjectUtils.getStringList(jsonObject, "contacts#de"));
+                assertEquals("https://example.com/de/logo.png", jsonObject.get("logo_uri#de"));
+                assertEquals("https://example.com/de/policy", jsonObject.get("policy_uri#de"));
+                assertEquals("https://example.com/de/info", jsonObject.get("information_uri#de"));
+                assertEquals("https://example.com/de", jsonObject.get("organization_uri#de"));
+
+                ReadOnlyFederationEntityMetadata parsed =
+                        FederationEntityMetadata.parse(jsonObject);
+
+                assertEquals("Organization", parsed.getOrganizationName());
+                assertEquals("Display name", parsed.getDisplayName());
+                assertEquals("Description", parsed.getDescription());
+                assertEquals(Arrays.asList("keyword", "category"), parsed.getKeywords());
+                assertEquals(Collections.singletonList("contact@example.com"), parsed.getContacts());
+                assertEquals(URI.create("https://example.com/logo.png"), parsed.getLogoURI());
+                assertEquals(URI.create("https://example.com/policy"), parsed.getPolicyURI());
+                assertEquals(URI.create("https://example.com/info"), parsed.getInformationURI());
+                assertEquals(URI.create("https://example.com"), parsed.getOrganizationURI());
+
+                assertEquals("Organisation", parsed.getOrganizationName(de));
+                assertEquals("Anzeigename", parsed.getDisplayName(de));
+                assertEquals("Beschreibung", parsed.getDescription(de));
+                assertEquals(Arrays.asList("Stichwort", "Kategorie"), parsed.getKeywords(de));
+                assertEquals(Collections.singletonList("kontakt@example.com"), parsed.getContacts(de));
+                assertEquals(URI.create("https://example.com/de/logo.png"), parsed.getLogoURI(de));
+                assertEquals(URI.create("https://example.com/de/policy"), parsed.getPolicyURI(de));
+                assertEquals(URI.create("https://example.com/de/info"), parsed.getInformationURI(de));
+                assertEquals(URI.create("https://example.com/de"), parsed.getOrganizationURI(de));
+
+                assertEquals(2, parsed.getOrganizationNameEntries().size());
+                assertEquals(2, parsed.getDisplayNameEntries().size());
+                assertEquals(2, parsed.getDescriptionEntries().size());
+                assertEquals(2, parsed.getKeywordsEntries().size());
+                assertEquals(2, parsed.getContactsEntries().size());
+                assertEquals(2, parsed.getLogoURIEntries().size());
+                assertEquals(2, parsed.getPolicyURIEntries().size());
+                assertEquals(2, parsed.getInformationURIEntries().size());
+                assertEquals(2, parsed.getOrganizationURIEntries().size());
+
+                assertTrue(parsed.getOrganizationNameEntries().containsKey(null));
+                assertTrue(parsed.getOrganizationNameEntries().containsKey(de));
+                assertTrue(parsed.getCustomFields().isEmpty());
+        }
 }
