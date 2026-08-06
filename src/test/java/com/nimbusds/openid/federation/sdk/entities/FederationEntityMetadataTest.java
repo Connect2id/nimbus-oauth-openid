@@ -421,7 +421,7 @@ class FederationEntityMetadataTest {
         }
 
         @Test
-        void languageTaggedInformationalMetadata()
+        void languageTaggedInformationalMetadata_isolationBetweenTags()
                 throws Exception {
 
                 LangTag de = LangTag.parse("de");
@@ -508,7 +508,7 @@ class FederationEntityMetadataTest {
 
 
         @Test
-        void informationalMetadataLangTaggedAndNonLangTaggedIsolation()
+        void languageTaggedInformationalMetadata_isolationBetweenNonTaggedAndTagged()
                 throws Exception {
 
                 LangTag de = LangTag.parse("de");
