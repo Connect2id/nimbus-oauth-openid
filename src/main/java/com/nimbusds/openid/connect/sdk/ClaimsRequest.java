@@ -26,6 +26,7 @@ import com.nimbusds.oauth2.sdk.ResponseType;
 import com.nimbusds.oauth2.sdk.Scope;
 import com.nimbusds.oauth2.sdk.util.JSONArrayUtils;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import com.nimbusds.oauth2.sdk.util.LangTagKeyUtils;
 import com.nimbusds.openid.connect.sdk.claims.ClaimRequirement;
 import net.jcip.annotations.Immutable;
 import net.minidev.json.JSONArray;
@@ -295,11 +296,11 @@ public class ClaimsRequest implements JSONAware {
                  */
                 public String getClaimName(final boolean withLangTag) {
 
-                        if (withLangTag && langTag != null) {
-                                return claimName + "#" + langTag;
-                        } else {
-                                return claimName;
-                        }
+			if (withLangTag) {
+				return LangTagKeyUtils.format(claimName, langTag);
+			} else {
+				return claimName;
+			}
                 }
 
 

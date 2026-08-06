@@ -26,6 +26,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import com.nimbusds.oauth2.sdk.util.LangTagKeyUtils;
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONAware;
 import net.minidev.json.JSONObject;
@@ -192,8 +193,8 @@ public class ClaimsSet implements JSONAware {
 
                 for (Map.Entry<LangTag, Object> entry: matches.entrySet()) {
 
-                        LangTag langTag = entry.getKey();
-                        String compositeKey = name + (langTag != null ? "#" + langTag : "");
+			LangTag langTag = entry.getKey();
+			String compositeKey = LangTagKeyUtils.format(name, langTag);
 
                         try {
                                 out.put(langTag, JSONObjectUtils.getGeneric(claims, compositeKey, clazz));
@@ -234,8 +235,8 @@ public class ClaimsSet implements JSONAware {
          */
         public void setClaim(final String name, final Object value, final LangTag langTag) {
 
-                String keyName = langTag != null ? name + "#" + langTag : name;
-                setClaim(keyName, value);
+		String keyName = LangTagKeyUtils.format(name, langTag);
+		setClaim(keyName, value);
         }
 
 
