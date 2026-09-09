@@ -18,6 +18,7 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
+import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import net.jcip.annotations.Immutable;
@@ -39,7 +40,7 @@ public class TrustMarkStatusErrorResponse extends TrustMarkStatusResponse {
         /**
          * The federation API error.
          */
-        private final FederationAPIError error;
+        private final ErrorObject error;
 
 
         /**
@@ -47,7 +48,7 @@ public class TrustMarkStatusErrorResponse extends TrustMarkStatusResponse {
          *
          * @param error The federation API error. Must not be {@code null}.
          */
-        public TrustMarkStatusErrorResponse(final FederationAPIError error) {
+        public TrustMarkStatusErrorResponse(final ErrorObject error) {
                 this.error = Objects.requireNonNull(error);
         }
 
@@ -57,7 +58,7 @@ public class TrustMarkStatusErrorResponse extends TrustMarkStatusResponse {
          *
          * @return The federation API error.
          */
-        public FederationAPIError getErrorObject() {
+        public ErrorObject getErrorObject() {
                 return error;
         }
 
@@ -86,6 +87,6 @@ public class TrustMarkStatusErrorResponse extends TrustMarkStatusResponse {
         public static TrustMarkStatusErrorResponse parse(final HTTPResponse httpResponse)
                 throws ParseException {
                 httpResponse.ensureStatusCodeNotOK();
-                return new TrustMarkStatusErrorResponse(FederationAPIError.parse(httpResponse));
+                return new TrustMarkStatusErrorResponse(ErrorObject.parse(httpResponse));
         }
 }

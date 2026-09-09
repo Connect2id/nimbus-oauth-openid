@@ -47,7 +47,7 @@ public final class FederationError {
 
 
 	/**
-	 * The Client cannot be authorised or is not a valid participant of the
+	 * The client cannot be authorised or is not a valid participant of the
 	 * federation.
 	 */
 	public static final ErrorObject INVALID_CLIENT = OAuth2Error.INVALID_CLIENT;

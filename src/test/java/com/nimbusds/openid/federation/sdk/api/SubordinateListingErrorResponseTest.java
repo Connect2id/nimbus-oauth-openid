@@ -18,6 +18,7 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
+import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import org.junit.jupiter.api.Test;
@@ -32,10 +33,10 @@ class SubordinateListingErrorResponseTest {
         void lifecycle()
                 throws Exception {
 
-                FederationAPIError error = new FederationAPIError(
+                ErrorObject error = new ErrorObject(
                         "invalid_request",
                         "Invalid trust_marked request parameter")
-                        .withStatusCode(400);
+                        .setHTTPStatusCode(400);
 
                 EntityListingErrorResponse response = new EntityListingErrorResponse(error);
                 assertEquals(error, response.getErrorObject());
@@ -81,7 +82,7 @@ class SubordinateListingErrorResponseTest {
                 throws Exception {
 
                 EntityListingErrorResponse response = EntityListingErrorResponse.parse(new HTTPResponse(400));
-                FederationAPIError error = response.getErrorObject();
+                ErrorObject error = response.getErrorObject();
                 assertEquals(400, error.getHTTPStatusCode());
                 assertNull(error.getDescription());
                 assertNull(error.getCode());

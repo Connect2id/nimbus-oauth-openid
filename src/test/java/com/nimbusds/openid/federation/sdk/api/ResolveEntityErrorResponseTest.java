@@ -18,6 +18,7 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
+import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import org.junit.jupiter.api.Test;
@@ -32,10 +33,10 @@ class ResolveEntityErrorResponseTest {
         void lifeCycle()
                 throws Exception {
 
-                FederationAPIError error = new FederationAPIError(
+                ErrorObject error = new ErrorObject(
                         "invalid_request",
                         "Missing required sub (subject) request parameter")
-                        .withStatusCode(400);
+                        .setHTTPStatusCode(400);
 
                 ResolveEntityErrorResponse response = new ResolveEntityErrorResponse(error);
                 assertEquals(error, response.getErrorObject());
@@ -69,7 +70,7 @@ class ResolveEntityErrorResponseTest {
                 throws Exception {
 
                 ResolveEntityErrorResponse response = ResolveEntityErrorResponse.parse(new HTTPResponse(400));
-                FederationAPIError error = response.getErrorObject();
+                ErrorObject error = response.getErrorObject();
                 assertEquals(400, error.getHTTPStatusCode());
                 assertNull(error.getDescription());
                 assertNull(error.getCode());

@@ -19,6 +19,7 @@ package com.nimbusds.openid.federation.sdk.api;
 
 
 import com.nimbusds.common.contenttype.ContentType;
+import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.openid.federation.sdk.entities.ResolvedEntityStatement;
@@ -48,10 +49,10 @@ class ResolveEntityResponseTest {
         void parseError()
                 throws Exception {
 
-                FederationAPIError error = new FederationAPIError(
+                ErrorObject error = new ErrorObject(
                         "invalid_request",
                         "Missing required iss (issuer) request parameter")
-                        .withStatusCode(400);
+                        .setHTTPStatusCode(400);
 
                 ResolveEntityErrorResponse response = new ResolveEntityErrorResponse(error);
                 HTTPResponse httpResponse = response.toHTTPResponse();
@@ -82,10 +83,10 @@ class ResolveEntityResponseTest {
 
         @Test
         void errorResponseToSuccessResponse() {
-                FederationAPIError error = new FederationAPIError(
+                ErrorObject error = new ErrorObject(
                         "invalid_request",
                         "Missing required iss (issuer) request parameter")
-                        .withStatusCode(400);
+                        .setHTTPStatusCode(400);
                 ResolveEntityErrorResponse response = new ResolveEntityErrorResponse(error);
                 assertThrows(ClassCastException.class, ()->
                         response.toSuccessResponse());
@@ -96,10 +97,10 @@ class ResolveEntityResponseTest {
         void parseErrorWithDifferentStatusCode()
                 throws Exception {
 
-                FederationAPIError error = new FederationAPIError(
+                ErrorObject error = new ErrorObject(
                         "server_error",
                         "Internal server error")
-                        .withStatusCode(500);
+                        .setHTTPStatusCode(500);
 
                 ResolveEntityErrorResponse response = new ResolveEntityErrorResponse(error);
                 HTTPResponse httpResponse = response.toHTTPResponse();

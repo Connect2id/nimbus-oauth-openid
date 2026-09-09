@@ -17,9 +17,9 @@
 
 package com.nimbusds.openid.federation.sdk.registration;
 
+import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import com.nimbusds.openid.federation.sdk.api.FederationAPIError;
 import net.jcip.annotations.Immutable;
 
 import java.util.Objects;
@@ -39,7 +39,7 @@ public class ExplicitClientRegistrationErrorResponse extends ExplicitClientRegis
         /**
          * The federation API error.
          */
-        private final FederationAPIError error;
+        private final ErrorObject error;
 
 
         /**
@@ -47,7 +47,7 @@ public class ExplicitClientRegistrationErrorResponse extends ExplicitClientRegis
          *
          * @param error The federation API error. Must not be {@code null}.
          */
-        public ExplicitClientRegistrationErrorResponse(final FederationAPIError error) {
+        public ExplicitClientRegistrationErrorResponse(final ErrorObject error) {
                 this.error = Objects.requireNonNull(error);
         }
 
@@ -57,7 +57,7 @@ public class ExplicitClientRegistrationErrorResponse extends ExplicitClientRegis
          *
          * @return The federation API error.
          */
-        public FederationAPIError getErrorObject() {
+        public ErrorObject getErrorObject() {
                 return error;
         }
 
@@ -86,6 +86,6 @@ public class ExplicitClientRegistrationErrorResponse extends ExplicitClientRegis
         public static ExplicitClientRegistrationErrorResponse parse(final HTTPResponse httpResponse)
                 throws ParseException {
                 httpResponse.ensureStatusCodeNotOK();
-                return new ExplicitClientRegistrationErrorResponse(FederationAPIError.parse(httpResponse));
+                return new ExplicitClientRegistrationErrorResponse(ErrorObject.parse(httpResponse));
         }
 }

@@ -22,6 +22,7 @@ import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
+import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
@@ -97,10 +98,10 @@ class TrustMarkStatusResponseTest {
         void parseError()
                 throws Exception {
 
-                FederationAPIError error = new FederationAPIError(
+                ErrorObject error = new ErrorObject(
                         "invalid_request",
                         "Missing required trust_mark request parameter")
-                        .withStatusCode(400);
+                        .setHTTPStatusCode(400);
 
                 TrustMarkStatusErrorResponse response = new TrustMarkStatusErrorResponse(error);
                 HTTPResponse httpResponse = response.toHTTPResponse();

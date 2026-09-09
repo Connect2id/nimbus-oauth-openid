@@ -18,6 +18,7 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
+import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.openid.federation.sdk.entities.SubordinateStatement;
 import org.junit.jupiter.api.Test;
@@ -46,10 +47,10 @@ class SubordinateStatementResponseTest {
         void parseError()
                 throws Exception {
 
-                FederationAPIError error = new FederationAPIError(
+                ErrorObject error = new ErrorObject(
                         "invalid_request",
                         "Missing required iss (issuer) request parameter")
-                        .withStatusCode(400);
+                        .setHTTPStatusCode(400);
 
                 SubordinateStatementErrorResponse response = new SubordinateStatementErrorResponse(error);
                 HTTPResponse httpResponse = response.toHTTPResponse();

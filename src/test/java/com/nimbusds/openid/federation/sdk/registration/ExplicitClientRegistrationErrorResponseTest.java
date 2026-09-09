@@ -19,7 +19,7 @@ package com.nimbusds.openid.federation.sdk.registration;
 
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
-import com.nimbusds.openid.federation.sdk.api.FederationAPIError;
+import com.nimbusds.oauth2.sdk.ErrorObject;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -32,10 +32,10 @@ class ExplicitClientRegistrationErrorResponseTest {
         void lifeCycle()
                 throws Exception {
 
-                FederationAPIError error = new FederationAPIError(
+                ErrorObject error = new ErrorObject(
                         "server_error",
                         "Server Error")
-                        .withStatusCode(500);
+                        .setHTTPStatusCode(500);
 
                 ExplicitClientRegistrationErrorResponse response = new ExplicitClientRegistrationErrorResponse(error);
                 assertEquals(error, response.getErrorObject());
@@ -69,7 +69,7 @@ class ExplicitClientRegistrationErrorResponseTest {
                 throws Exception {
 
                 ExplicitClientRegistrationErrorResponse response = ExplicitClientRegistrationErrorResponse.parse(new HTTPResponse(400));
-                FederationAPIError error = response.getErrorObject();
+                ErrorObject error = response.getErrorObject();
                 assertEquals(400, error.getHTTPStatusCode());
                 assertNull(error.getDescription());
                 assertNull(error.getCode());
