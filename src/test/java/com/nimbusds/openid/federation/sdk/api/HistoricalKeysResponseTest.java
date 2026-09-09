@@ -19,6 +19,7 @@ package com.nimbusds.openid.federation.sdk.api;
 
 
 import com.nimbusds.jwt.util.DateUtils;
+import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.openid.federation.sdk.entities.HistoricalKeysStatement;
@@ -56,10 +57,10 @@ class HistoricalKeysResponseTest {
         void parseError()
                 throws Exception {
 
-                FederationAPIError error = new FederationAPIError(
+                ErrorObject error = new ErrorObject(
                         "invalid_request",
                         "Missing required iss (issuer) request parameter")
-                        .withStatusCode(400);
+                        .setHTTPStatusCode(400);
 
                 HistoricalKeysErrorResponse response = new HistoricalKeysErrorResponse(error);
                 HTTPResponse httpResponse = response.toHTTPResponse();
@@ -73,10 +74,10 @@ class HistoricalKeysResponseTest {
         @Test
         void toSuccessResponseOnErrorResponseThrowsClassCastException()
                 throws Exception {
-                FederationAPIError error = new FederationAPIError(
+                ErrorObject error = new ErrorObject(
                         "invalid_request",
                         "Missing required iss (issuer) request parameter")
-                        .withStatusCode(400);
+                        .setHTTPStatusCode(400);
                 HTTPResponse httpResponse = new HistoricalKeysErrorResponse(error).toHTTPResponse();
                 HistoricalKeysResponse parsed = HistoricalKeysResponse.parse(httpResponse);
                 assertFalse(parsed.indicatesSuccess());

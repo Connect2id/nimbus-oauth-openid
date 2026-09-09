@@ -32,7 +32,7 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
-import com.nimbusds.openid.federation.sdk.api.FederationAPIError;
+import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
 import org.junit.jupiter.api.Test;
 
@@ -134,10 +134,10 @@ public class ExplicitClientRegistrationResponseTest {
         void lifeCycleError()
                 throws Exception {
 
-                FederationAPIError error = new FederationAPIError(
+                ErrorObject error = new ErrorObject(
                         "server_error",
                         "Server Error")
-                        .withStatusCode(500);
+                        .setHTTPStatusCode(500);
 
                 ExplicitClientRegistrationResponse response = new ExplicitClientRegistrationErrorResponse(error);
                 assertEquals(error, response.toErrorResponse().getErrorObject());
@@ -185,7 +185,7 @@ public class ExplicitClientRegistrationResponseTest {
 
         @Test
         void toSuccessResponseOnErrorResponse() {
-                FederationAPIError error = new FederationAPIError("invalid_request", "Invalid request");
+                ErrorObject error = new ErrorObject("invalid_request", "Invalid request");
                 ExplicitClientRegistrationResponse response = new ExplicitClientRegistrationErrorResponse(error);
                 assertThrows(ClassCastException.class, ()->
 

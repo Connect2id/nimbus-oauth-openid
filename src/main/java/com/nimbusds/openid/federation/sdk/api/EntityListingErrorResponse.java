@@ -18,6 +18,7 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
+import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import net.jcip.annotations.Immutable;
@@ -40,7 +41,7 @@ public class EntityListingErrorResponse extends EntityListingResponse {
         /**
          * The federation API error.
          */
-        private final FederationAPIError error;
+        private final ErrorObject error;
 
 
         /**
@@ -48,7 +49,7 @@ public class EntityListingErrorResponse extends EntityListingResponse {
          *
          * @param error The federation API error. Must not be {@code null}.
          */
-        public EntityListingErrorResponse(final FederationAPIError error) {
+        public EntityListingErrorResponse(final ErrorObject error) {
                 this.error = Objects.requireNonNull(error);
         }
 
@@ -58,7 +59,7 @@ public class EntityListingErrorResponse extends EntityListingResponse {
          *
          * @return The federation API error.
          */
-        public FederationAPIError getErrorObject() {
+        public ErrorObject getErrorObject() {
                 return error;
         }
 
@@ -88,6 +89,6 @@ public class EntityListingErrorResponse extends EntityListingResponse {
                 throws ParseException {
 
                 httpResponse.ensureStatusCodeNotOK();
-                return new EntityListingErrorResponse(FederationAPIError.parse(httpResponse));
+                return new EntityListingErrorResponse(ErrorObject.parse(httpResponse));
         }
 }

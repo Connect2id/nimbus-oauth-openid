@@ -17,6 +17,7 @@
 
 package com.nimbusds.openid.federation.sdk.api;
 
+import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import net.jcip.annotations.Immutable;
@@ -38,7 +39,7 @@ public class HistoricalKeysErrorResponse extends HistoricalKeysResponse {
         /**
          * The federation API error.
          */
-        private final FederationAPIError error;
+        private final ErrorObject error;
 
 
         /**
@@ -46,7 +47,7 @@ public class HistoricalKeysErrorResponse extends HistoricalKeysResponse {
          *
          * @param error The federation API error. Must not be {@code null}.
          */
-        public HistoricalKeysErrorResponse(final FederationAPIError error) {
+        public HistoricalKeysErrorResponse(final ErrorObject error) {
                 this.error = Objects.requireNonNull(error);
         }
 
@@ -56,7 +57,7 @@ public class HistoricalKeysErrorResponse extends HistoricalKeysResponse {
          *
          * @return The federation API error.
          */
-        public FederationAPIError getErrorObject() {
+        public ErrorObject getErrorObject() {
                 return error;
         }
 
@@ -85,6 +86,6 @@ public class HistoricalKeysErrorResponse extends HistoricalKeysResponse {
         public static HistoricalKeysErrorResponse parse(final HTTPResponse httpResponse)
                 throws ParseException {
                 httpResponse.ensureStatusCodeNotOK();
-                return new HistoricalKeysErrorResponse(FederationAPIError.parse(httpResponse));
+                return new HistoricalKeysErrorResponse(ErrorObject.parse(httpResponse));
         }
 }

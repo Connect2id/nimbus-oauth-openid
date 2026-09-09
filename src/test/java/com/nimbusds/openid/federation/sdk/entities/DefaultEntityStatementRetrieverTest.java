@@ -32,7 +32,7 @@ import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.api.EntityConfigurationRequest;
-import com.nimbusds.openid.federation.sdk.api.FederationAPIError;
+import com.nimbusds.oauth2.sdk.ErrorObject;
 import org.hamcrest.BaseMatcher;
 import org.hamcrest.Description;
 import org.junit.jupiter.api.AfterEach;
@@ -629,7 +629,7 @@ class DefaultEntityStatementRetrieverTest {
                         .respond()
                         .withStatus(400)
                         .withContentType("application/json")
-                        .withBody(new FederationAPIError("invalid_subject", "Invalid subject").toJSONObject().toJSONString());
+                        .withBody(new ErrorObject("invalid_subject", "Invalid subject").toJSONObject().toJSONString());
 
                 DefaultEntityStatementRetriever retriever = new DefaultEntityStatementRetriever();
 

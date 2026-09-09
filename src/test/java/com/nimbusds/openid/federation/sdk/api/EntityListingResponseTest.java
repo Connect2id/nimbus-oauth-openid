@@ -18,6 +18,7 @@
 package com.nimbusds.openid.federation.sdk.api;
 
 
+import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.OAuth2Error;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import org.junit.jupiter.api.Test;
@@ -46,10 +47,10 @@ class EntityListingResponseTest {
         void unsupportedParameterError()
                 throws Exception {
 
-                FederationAPIError error = new FederationAPIError(
+                ErrorObject error = new ErrorObject(
                         "unsupported_parameter",
                         "Unsupported parameter")
-                        .withStatusCode(400);
+                        .setHTTPStatusCode(400);
 
                 EntityListingErrorResponse response = new EntityListingErrorResponse(error);
                 HTTPResponse httpResponse = response.toHTTPResponse();
@@ -66,10 +67,10 @@ class EntityListingResponseTest {
         void parseError()
                 throws Exception {
 
-                FederationAPIError error = new FederationAPIError(
+                ErrorObject error = new ErrorObject(
                         "invalid_request",
                         "Invalid trust_marked request parameter")
-                        .withStatusCode(400);
+                        .setHTTPStatusCode(400);
 
                 EntityListingErrorResponse response = new EntityListingErrorResponse(error);
                 HTTPResponse httpResponse = response.toHTTPResponse();
