@@ -67,7 +67,7 @@ Implemented standards and drafts:
 * Financial-grade API: Read-Only API Security Profile 1.0 – Final
 * Financial-grade API: Read and Write API Security Profile 1.0 – Final
 * Financial-grade API: JWT Secured Authorization Response Mode for OAuth 2.0 (JARM)
-
+* FAPI 2.0 Message Signing (draft)
 
 ## Questions, comments? 
 

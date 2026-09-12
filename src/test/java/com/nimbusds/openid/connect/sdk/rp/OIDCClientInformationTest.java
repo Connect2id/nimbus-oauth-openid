@@ -60,6 +60,7 @@ class OIDCClientInformationTest {
                 assertTrue(paramNames.contains("scope"));
                 assertTrue(paramNames.contains("grant_types"));
                 assertTrue(paramNames.contains("response_types"));
+                assertTrue(paramNames.contains("response_modes"));
                 assertTrue(paramNames.contains("jwks_uri"));
                 assertTrue(paramNames.contains("jwks"));
                 assertTrue(paramNames.contains("software_id"));
@@ -110,7 +111,7 @@ class OIDCClientInformationTest {
                 assertTrue(paramNames.contains("organization_name"));
                 assertTrue(paramNames.contains("signed_jwks_uri"));
                 assertTrue(paramNames.contains("client_registration_types"));
-                assertEquals(65, paramNames.size());
+                assertEquals(66, paramNames.size());
         }
 
 

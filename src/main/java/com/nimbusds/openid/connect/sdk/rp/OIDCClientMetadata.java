@@ -57,6 +57,7 @@ import java.util.*;
  *     <li>OAuth 2.0 Demonstrating Proof of Possession (DPoP) (RFC 9449)
  *     <li>Financial-grade API: JWT Secured Authorization Response Mode for
  *         OAuth 2.0 (JARM)
+ *     <li>FAPI 2.0 Message Signing
  *     <li>OAuth 2.0 Pushed Authorization Requests (RFC 9126)
  *     <li>OAuth 2.0 Rich Authorization Requests (RFC 9396)
  * </ul>

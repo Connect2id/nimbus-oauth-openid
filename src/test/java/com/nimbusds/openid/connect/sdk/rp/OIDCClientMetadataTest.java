@@ -32,6 +32,7 @@ import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.langtag.LangTag;
 import com.nimbusds.oauth2.sdk.GrantType;
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.ResponseMode;
 import com.nimbusds.oauth2.sdk.ResponseType;
 import com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod;
 import com.nimbusds.oauth2.sdk.auth.Secret;
@@ -80,6 +81,7 @@ class OIDCClientMetadataTest {
                 assertTrue(paramNames.contains("scope"));
                 assertTrue(paramNames.contains("grant_types"));
                 assertTrue(paramNames.contains("response_types"));
+                assertTrue(paramNames.contains("response_modes"));
                 assertTrue(paramNames.contains("jwks_uri"));
                 assertTrue(paramNames.contains("jwks"));
                 assertTrue(paramNames.contains("request_uris"));
@@ -143,7 +145,7 @@ class OIDCClientMetadataTest {
                 assertTrue(paramNames.contains("organization_name"));
                 assertTrue(paramNames.contains("signed_jwks_uri"));
                 assertTrue(paramNames.contains("client_registration_types"));
-                assertEquals(59, OIDCClientMetadata.getRegisteredParameterNames().size());
+                assertEquals(60, OIDCClientMetadata.getRegisteredParameterNames().size());
         }
 
 
@@ -423,6 +425,7 @@ class OIDCClientMetadataTest {
                 OIDCClientMetadata metadata = new OIDCClientMetadata();
 
                 assertNull(metadata.getResponseTypes());
+                assertNull(metadata.getResponseModes());
                 assertNull(metadata.getGrantTypes());
                 assertNull(metadata.getTokenEndpointAuthMethod());
                 assertNull(metadata.getIDTokenJWSAlg());
@@ -433,6 +436,8 @@ class OIDCClientMetadataTest {
                 assertTrue(metadata.getResponseTypes().contains(ResponseType.getDefault()));
                 assertTrue(metadata.getResponseTypes().contains(new ResponseType(ResponseType.Value.CODE)));
                 assertEquals(1, metadata.getResponseTypes().size());
+
+                assertNull(metadata.getResponseModes());
 
                 assertTrue(metadata.getGrantTypes().contains(GrantType.AUTHORIZATION_CODE));
                 assertEquals(1, metadata.getGrantTypes().size());
@@ -1557,5 +1562,29 @@ class OIDCClientMetadataTest {
                 assertEquals(3, parsed.getCustomFields().size());
 
                 assertEquals(metadata.toJSONObject(true), parsed.toJSONObject(true));
+        }
+
+
+        @Test
+        void responseModes()
+                throws Exception {
+
+                OIDCClientMetadata metadata = new OIDCClientMetadata();
+                metadata.setRedirectionURI(URI.create("https://client.example.org/cb"));
+
+                Set<ResponseMode> rms = new HashSet<>(Arrays.asList(ResponseMode.FORM_POST, ResponseMode.JWT));
+
+                metadata.setResponseModes(rms);
+
+                JSONObject jsonObject = metadata.toJSONObject();
+                assertTrue(jsonObject.containsKey("response_modes"));
+                Set<String> modesStrings = JSONObjectUtils.getStringSet(jsonObject, "response_modes");
+                assertTrue(modesStrings.contains(ResponseMode.FORM_POST.toString()));
+                assertTrue(modesStrings.contains(ResponseMode.JWT.toString()));
+                assertEquals(2, modesStrings.size());
+
+                metadata = OIDCClientMetadata.parse(jsonObject);
+
+                assertEquals(rms, metadata.getResponseModes());
         }
 }

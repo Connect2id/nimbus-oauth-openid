@@ -32,10 +32,7 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.langtag.LangTag;
-import com.nimbusds.oauth2.sdk.GrantType;
-import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.oauth2.sdk.ResponseType;
-import com.nimbusds.oauth2.sdk.Scope;
+import com.nimbusds.oauth2.sdk.*;
 import com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.ciba.BackChannelTokenDeliveryMode;
@@ -77,6 +74,7 @@ class ClientMetadataTest {
                 assertTrue(paramNames.contains("scope"));
                 assertTrue(paramNames.contains("grant_types"));
                 assertTrue(paramNames.contains("response_types"));
+                assertTrue(paramNames.contains("response_modes"));
                 assertTrue(paramNames.contains("jwks_uri"));
                 assertTrue(paramNames.contains("jwks"));
                 assertTrue(paramNames.contains("request_uris"));
@@ -105,7 +103,7 @@ class ClientMetadataTest {
                 assertTrue(paramNames.contains("organization_name"));
                 assertTrue(paramNames.contains("signed_jwks_uri"));
                 assertTrue(paramNames.contains("client_registration_types"));
-                assertEquals(40, ClientMetadata.getRegisteredParameterNames().size());
+                assertEquals(41, ClientMetadata.getRegisteredParameterNames().size());
         }
 
 
@@ -149,6 +147,11 @@ class ClientMetadataTest {
                 Set<ResponseType> rts = new HashSet<>();
                 rts.add(ResponseType.parse("code id_token"));
                 meta.setResponseTypes(rts);
+
+                Set<ResponseMode> rms = new HashSet<>();
+                rms.add(ResponseMode.QUERY);
+                rms.add(ResponseMode.FORM_POST);
+                meta.setResponseModes(rms);
 
                 Set<GrantType> grantTypes = new HashSet<>();
                 grantTypes.add(GrantType.AUTHORIZATION_CODE);
@@ -263,6 +266,8 @@ class ClientMetadataTest {
                 // Test getters
                 assertEquals(redirectURIs, meta.getRedirectionURIs());
                 assertEquals(scope, meta.getScope());
+                assertEquals(rts, meta.getResponseTypes());
+                assertEquals(rms, meta.getResponseModes());
                 assertEquals(grantTypes, meta.getGrantTypes());
                 assertEquals(contacts, meta.getContacts());
                 assertEquals(contacts, meta.getEmailContacts());
@@ -323,6 +328,8 @@ class ClientMetadataTest {
                 assertEquals(scope, meta.getScope());
                 assertTrue(meta.hasScopeValue(new Scope.Value("read")));
                 assertTrue(meta.hasScopeValue(new Scope.Value("write")));
+                assertEquals(rts, meta.getResponseTypes());
+                assertEquals(rms, meta.getResponseModes());
                 assertEquals(grantTypes, meta.getGrantTypes());
                 assertEquals(contacts, meta.getContacts());
                 assertEquals(contacts, meta.getEmailContacts());
@@ -561,6 +568,10 @@ class ClientMetadataTest {
                 rts.add(ResponseType.parse("code id_token"));
                 meta.setResponseTypes(rts);
 
+                Set<ResponseMode> rms = new HashSet<>();
+                rms.add(ResponseMode.QUERY);
+                meta.setResponseModes(rms);
+
                 Set<GrantType> grantTypes = new HashSet<>();
                 grantTypes.add(GrantType.AUTHORIZATION_CODE);
                 grantTypes.add(GrantType.REFRESH_TOKEN);
@@ -670,6 +681,8 @@ class ClientMetadataTest {
                 assertEquals(redirectURIs, copy.getRedirectionURIs());
                 assertEquals(scope, copy.getScope());
                 assertEquals(grantTypes, copy.getGrantTypes());
+                assertEquals(rts, copy.getResponseTypes());
+                assertEquals(rms, copy.getResponseModes());
                 assertEquals(contacts, copy.getContacts());
                 assertEquals(contacts, copy.getEmailContacts());
                 assertEquals(name, copy.getName());
@@ -788,6 +801,7 @@ class ClientMetadataTest {
                 meta.applyDefaults();
 
                 assertEquals(Collections.singleton(new ResponseType("code")), meta.getResponseTypes());
+                assertNull(meta.getResponseModes());
                 assertEquals(Collections.singleton(GrantType.AUTHORIZATION_CODE), meta.getGrantTypes());
                 assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, meta.getTokenEndpointAuthMethod());
 
@@ -1918,5 +1932,81 @@ class ClientMetadataTest {
                 assertEquals(3, parsed.getCustomFields().size());
 
                 assertEquals(metadata.toJSONObject(true), parsed.toJSONObject(true));
+        }
+
+
+        @Test
+        void responseModes()
+                throws Exception {
+
+                ClientMetadata metadata = new ClientMetadata();
+                metadata.setRedirectionURI(new URI("https://example.com/1"));
+                metadata.applyDefaults();
+
+                assertNull(metadata.getResponseModes());
+
+                Set<ResponseMode> rms = new HashSet<>();
+                rms.add(ResponseMode.FORM_POST);
+                metadata.setResponseModes(rms);
+
+                JSONObject jsonObject = metadata.toJSONObject();
+                assertEquals(Collections.singletonList("form_post"), jsonObject.get("response_modes"));
+
+                ClientMetadata parsed = ClientMetadata.parse(metadata.toJSONObject());
+                assertEquals(rms, parsed.getResponseModes());
+        }
+
+
+        @Test
+        void responseModes_parseNull()
+                throws Exception {
+
+                ClientMetadata metadata = new ClientMetadata();
+                metadata.setRedirectionURI(new URI("https://example.com/1"));
+                metadata.applyDefaults();
+
+                assertNull(metadata.getResponseModes());
+
+                JSONObject jsonObject = metadata.toJSONObject();
+                jsonObject.put("response_modes", null);
+
+                ClientMetadata parsed = ClientMetadata.parse(jsonObject);
+                assertNull(parsed.getResponseModes());
+        }
+
+
+        @Test
+        void responseModes_parseEmptyJSONArray()
+                throws Exception {
+
+                ClientMetadata metadata = new ClientMetadata();
+                metadata.setRedirectionURI(new URI("https://example.com/1"));
+                metadata.applyDefaults();
+
+                assertNull(metadata.getResponseModes());
+
+                JSONObject jsonObject = metadata.toJSONObject();
+                jsonObject.put("response_modes", Collections.emptyList());
+
+                ClientMetadata parsed = ClientMetadata.parse(jsonObject);
+                assertTrue(parsed.getResponseModes().isEmpty());
+        }
+
+
+        @Test
+        void responseModes_parseJSONArrayWithEmptyStrings()
+                throws Exception {
+
+                ClientMetadata metadata = new ClientMetadata();
+                metadata.setRedirectionURI(new URI("https://example.com/1"));
+                metadata.applyDefaults();
+
+                assertNull(metadata.getResponseModes());
+
+                JSONObject jsonObject = metadata.toJSONObject();
+                jsonObject.put("response_modes", Arrays.asList("", ""));
+
+                ClientMetadata parsed = ClientMetadata.parse(jsonObject);
+                assertTrue(parsed.getResponseModes().isEmpty());
         }
 }

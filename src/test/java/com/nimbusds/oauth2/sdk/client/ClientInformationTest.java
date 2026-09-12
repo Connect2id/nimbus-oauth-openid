@@ -62,6 +62,7 @@ class ClientInformationTest {
                 assertTrue(paramNames.contains("scope"));
                 assertTrue(paramNames.contains("grant_types"));
                 assertTrue(paramNames.contains("response_types"));
+                assertTrue(paramNames.contains("response_modes"));
                 assertTrue(paramNames.contains("jwks_uri"));
                 assertTrue(paramNames.contains("jwks"));
                 assertTrue(paramNames.contains("request_uris"));
@@ -91,7 +92,7 @@ class ClientInformationTest {
                 assertTrue(paramNames.contains("signed_jwks_uri"));
                 assertTrue(paramNames.contains("client_registration_types"));
 
-                assertEquals(46, paramNames.size());
+                assertEquals(47, paramNames.size());
         }
 
 

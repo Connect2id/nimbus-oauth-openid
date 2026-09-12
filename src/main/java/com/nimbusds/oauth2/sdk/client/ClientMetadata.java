@@ -32,11 +32,7 @@ import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.SoftwareID;
 import com.nimbusds.oauth2.sdk.id.SoftwareVersion;
 import com.nimbusds.oauth2.sdk.rar.AuthorizationType;
-import com.nimbusds.oauth2.sdk.util.CollectionUtils;
-import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
-import com.nimbusds.oauth2.sdk.util.LangTagUtils;
-import com.nimbusds.oauth2.sdk.util.StringUtils;
-import com.nimbusds.oauth2.sdk.util.URIUtils;
+import com.nimbusds.oauth2.sdk.util.*;
 import com.nimbusds.openid.federation.sdk.registration.ClientRegistrationType;
 import net.minidev.json.JSONArray;
 import net.minidev.json.JSONObject;
@@ -74,6 +70,7 @@ import java.util.*;
  *     <li>OpenID Connect Client Initiated Backchannel Authentication Flow -
  * 	   Core 1.0
  *     <li>OpenID Federation 1.0
+ *     <li>FAPI 2.0 Message Signing
  * </ul>
  */
 public class ClientMetadata {
@@ -98,6 +95,7 @@ public class ClientMetadata {
                 p.add("redirect_uris");
                 p.add("scope");
                 p.add("response_types");
+                p.add("response_modes");
                 p.add("grant_types");
                 p.add("contacts");
                 p.add("client_name");
@@ -160,6 +158,12 @@ public class ClientMetadata {
          * The expected OAuth 2.0 response types.
          */
         private Set<ResponseType> responseTypes;
+
+
+        /**
+         * The expected OAuth 2.0 response modes.
+         */
+        private Set<ResponseMode> responseModes;
 
 
         /**
@@ -426,6 +430,7 @@ public class ClientMetadata {
                 redirectURIs = metadata.getRedirectionURIs();
                 scope = metadata.getScope();
                 responseTypes = metadata.getResponseTypes();
+                responseModes = metadata.getResponseModes();
                 grantTypes = metadata.getGrantTypes();
                 contacts = metadata.getEmailContacts();
                 nameEntries = metadata.getNameEntries();
@@ -625,6 +630,30 @@ public class ClientMetadata {
         public void setResponseTypes(final Set<ResponseType> responseTypes) {
 
                 this.responseTypes = responseTypes;
+        }
+
+
+        /**
+         * Gets the expected OAuth 2.0 response modes. Corresponds to the {@code response_modes}
+         * client metadata field.
+         *
+         * @return The response modes, {@code null} if not specified.
+         */
+        public Set<ResponseMode> getResponseModes() {
+
+                return responseModes;
+        }
+
+
+        /**
+         * Sets the expected OAuth 2.0 response modes. Corresponds to the {@code response_modes}
+         * client metadata field.
+         *
+         * @param responseModes The response modes, {@code null} if not specified.
+         */
+        public void setResponseModes(final Set<ResponseMode> responseModes) {
+
+                this.responseModes = responseModes;
         }
 
 
@@ -2019,6 +2048,17 @@ public class ClientMetadata {
                         o.put("response_types", rtList);
                 }
 
+                if (responseModes != null) {
+
+                        JSONArray rmList = new JSONArray();
+
+                        for (ResponseMode rm: responseModes) {
+                                rmList.add(rm.toString());
+                        }
+
+                        o.put("response_modes", rmList);
+                }
+
 
                 if (grantTypes != null) {
 
@@ -2259,6 +2299,21 @@ public class ClientMetadata {
 
                                 metadata.setResponseTypes(responseTypes);
                                 jsonObject.remove("response_types");
+                        }
+
+                        if (jsonObject.get("response_modes") != null) {
+
+                                Set<ResponseMode> responseModes = new LinkedHashSet<>();
+
+                                for (String rm: JSONObjectUtils.getStringArray(jsonObject, "response_modes")) {
+
+                                        if (StringUtils.isNotBlank(rm)) {
+                                                responseModes.add(new ResponseMode(rm));
+                                        }
+                                }
+
+                                metadata.setResponseModes(responseModes);
+                                jsonObject.remove("response_modes");
                         }
 
 
