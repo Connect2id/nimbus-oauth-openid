@@ -2738,6 +2738,8 @@ version 12.0 (unreleased)
     * Bumps compile source and target from Java 7 to Java 8.
     * Breaking change: Rewrites the OpenID Federation 1.0 implementation for
       versions 1.0 and 1.1 of the standard.
+    * Adds support for the "reponse_modes" OAuth 2.0 client metadata parameter
+      specified in FAPI 2.0 Message Signing, draft 02.
     * Overrides equals and hashCode in EntityStatetement and TrustChain.
     * Adds static Identifier.parse(String) method that throws a ParseException
       if the string is null or blank.
