@@ -52,6 +52,7 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
 
                 p.add("federation_fetch_endpoint");
                 p.add("federation_list_endpoint");
+                p.add("federation_extended_list_endpoint");
                 p.add("federation_resolve_endpoint");
                 p.add("federation_trust_mark_status_endpoint");
                 p.add("federation_trust_mark_list_endpoint");
@@ -106,6 +107,12 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
          * The federation list endpoint.
          */
         private URI listEndpoint;
+
+
+        /**
+         * The federation extended list endpoint.
+         */
+        private URI extendedListEndpoint;
 
 
         /**
@@ -255,6 +262,24 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
          */
         public void setListEndpointURI(final URI listEndpoint) {
                 this.listEndpoint = listEndpoint;
+        }
+
+
+        @Override
+        public URI getExtendedListEndpointURI() {
+                return extendedListEndpoint;
+        }
+
+
+        /**
+         * Sets the federation extended list endpoint. Corresponds to the
+         * {@code federation_extended_list_endpoint} metadata field.
+         *
+         * @param extendedListEndpoint The federation extended list endpoint, {@code null} if not
+         *                             specified.
+         */
+        public void setExtendedListEndpointURI(final URI extendedListEndpoint) {
+                this.extendedListEndpoint = extendedListEndpoint;
         }
 
 
@@ -1017,6 +1042,9 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
                 if (getListEndpointURI() != null) {
                         o.put("federation_list_endpoint", getListEndpointURI().toString());
                 }
+                if (getExtendedListEndpointURI() != null) {
+                        o.put("federation_extended_list_endpoint", getExtendedListEndpointURI().toString());
+                }
                 if (getResolveEndpointURI() != null) {
                         o.put("federation_resolve_endpoint", getResolveEndpointURI().toString());
                 }
@@ -1071,6 +1099,7 @@ public class FederationEntityMetadata implements ReadOnlyFederationEntityMetadat
                 try {
                         metadata.setFetchEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_fetch_endpoint", null));
                         metadata.setListEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_list_endpoint", null));
+                        metadata.setExtendedListEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_extended_list_endpoint", null));
                         metadata.setResolveEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_resolve_endpoint", null));
                         metadata.setTrustMarkStatusEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_trust_mark_status_endpoint", null));
                         metadata.setTrustMarkListEndpointURI(JSONObjectUtils.getURI(jsonObject, "federation_trust_mark_list_endpoint", null));
