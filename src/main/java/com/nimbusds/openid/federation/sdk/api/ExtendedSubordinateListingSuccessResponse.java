@@ -58,13 +58,13 @@ public class ExtendedSubordinateListingSuccessResponse extends ExtendedSubordina
         /**
          * The immediate subordinate entities.
          */
-        private final List<ImmediateSubordinate> immediateSubordinates;
+        private final List<SubordinateRecord> immediateSubordinates;
 
 
         /**
          * The opaque pointer to the next page, {@code null} if none.
          */
-        private final String next;
+        private final SubordinateListingPageToken next;
 
 
         /**
@@ -74,7 +74,7 @@ public class ExtendedSubordinateListingSuccessResponse extends ExtendedSubordina
          * @param immediateSubordinates The immediate subordinate entities. Must
          *                              not be {@code null}.
          */
-        public ExtendedSubordinateListingSuccessResponse(final List<ImmediateSubordinate> immediateSubordinates) {
+        public ExtendedSubordinateListingSuccessResponse(final List<SubordinateRecord> immediateSubordinates) {
                 this(immediateSubordinates, null);
         }
 
@@ -87,8 +87,8 @@ public class ExtendedSubordinateListingSuccessResponse extends ExtendedSubordina
          * @param next                  The opaque pointer to the next page,
          *                              {@code null} if none.
          */
-        public ExtendedSubordinateListingSuccessResponse(final List<ImmediateSubordinate> immediateSubordinates,
-                                                         final String next) {
+        public ExtendedSubordinateListingSuccessResponse(final List<SubordinateRecord> immediateSubordinates,
+                                                         final SubordinateListingPageToken next) {
                 this.immediateSubordinates = Objects.requireNonNull(immediateSubordinates);
                 this.next = next;
         }
@@ -99,7 +99,7 @@ public class ExtendedSubordinateListingSuccessResponse extends ExtendedSubordina
          *
          * @return The immediate subordinate entities.
          */
-        public List<ImmediateSubordinate> getImmediateSubordinates() {
+        public List<SubordinateRecord> getImmediateSubordinates() {
                 return immediateSubordinates;
         }
 
@@ -109,7 +109,7 @@ public class ExtendedSubordinateListingSuccessResponse extends ExtendedSubordina
          *
          * @return The next page pointer, {@code null} if none.
          */
-        public String getNext() {
+        public SubordinateListingPageToken getNext() {
                 return next;
         }
 
@@ -129,12 +129,12 @@ public class ExtendedSubordinateListingSuccessResponse extends ExtendedSubordina
 
                 JSONObject o = new JSONObject();
                 JSONArray jsonArray = new JSONArray();
-                for (ImmediateSubordinate immediateSubordinate: getImmediateSubordinates()) {
-                        jsonArray.add(immediateSubordinate.toJSONObject());
+                for (SubordinateRecord record: getImmediateSubordinates()) {
+                        jsonArray.add(record.toJSONObject());
                 }
                 o.put(IMMEDIATE_SUBORDINATE_ENTITIES_CLAIM_NAME, jsonArray);
                 if (getNext() != null) {
-                        o.put(NEXT_CLAIM_NAME, getNext());
+                        o.put(NEXT_CLAIM_NAME, getNext().getValue());
                 }
                 return o;
         }
@@ -164,13 +164,16 @@ public class ExtendedSubordinateListingSuccessResponse extends ExtendedSubordina
 
                 JSONArray jsonArray = JSONObjectUtils.getJSONArray(jsonObject, IMMEDIATE_SUBORDINATE_ENTITIES_CLAIM_NAME);
 
-                List<ImmediateSubordinate> immediateSubordinates = new LinkedList<>();
+                List<SubordinateRecord> immediateSubordinates = new LinkedList<>();
                 
 		for (JSONObject item: JSONArrayUtils.toJSONObjectList(jsonArray)) {
-                        immediateSubordinates.add(ImmediateSubordinate.parse(item));
+                        immediateSubordinates.add(SubordinateRecord.parse(item));
                 }
 
-                String next = JSONObjectUtils.getString(jsonObject, NEXT_CLAIM_NAME, null);
+                String nextValue = JSONObjectUtils.getString(jsonObject, NEXT_CLAIM_NAME, null);
+                SubordinateListingPageToken next = nextValue != null ?
+                        new SubordinateListingPageToken(nextValue) :
+                        null;
 
                 return new ExtendedSubordinateListingSuccessResponse(immediateSubordinates, next);
         }

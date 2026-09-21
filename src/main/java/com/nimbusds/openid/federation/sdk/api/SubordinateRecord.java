@@ -31,16 +31,18 @@ import java.util.Objects;
 
 
 /**
- * Immediate subordinate entity record, as returned in the
+ * Subordinate entity record, as returned in the
  * {@code immediate_subordinate_entities} array of a
- * {@link ExtendedSubordinateListingSuccessResponse}.
+ * {@link ExtendedSubordinateListingSuccessResponse}. Whether the record
+ * represents an immediate subordinate is determined by the API contract, not
+ * by this class.
  * <p>Related specifications:
  * <ul>
  *     <li>OpenID Federation Extended Subordinate Listing 1.0, section 3.3.
  * </ul>
  */
 @Immutable
-public final class ImmediateSubordinate {
+public final class SubordinateRecord {
 
 
         /**
@@ -88,7 +90,7 @@ public final class ImmediateSubordinate {
          *
          * @param id The entity identifier. Must not be {@code null}.
          */
-        public ImmediateSubordinate(final EntityID id) {
+        public SubordinateRecord(final EntityID id) {
                 this(id, null, null, null, null);
         }
 
@@ -108,7 +110,7 @@ public final class ImmediateSubordinate {
          *                             {@code trust_marks} or {@code metadata}),
          *                             {@code null} if none.
          */
-        public ImmediateSubordinate(final EntityID id,
+        public SubordinateRecord(final EntityID id,
                                     final SubordinateStatement subordinateStatement,
                                     final Date registered,
                                     final Date updated,
@@ -192,20 +194,16 @@ public final class ImmediateSubordinate {
                 JSONObject o = new JSONObject();
                 o.putAll(getAdditionalClaims());
                 o.put(ID_CLAIM_NAME, getID().getValue());
-
                 if (getSubordinateStatement() != null) {
                         o.put(SUBORDINATE_STATEMENT_CLAIM_NAME, getSubordinateStatement().getSignedJWT().serialize());
                 }
-                
-		if (getRegistrationTime() != null) {
+                if (getRegistrationTime() != null) {
                         o.put(REGISTERED_CLAIM_NAME, DateUtils.toSecondsSinceEpoch(getRegistrationTime()));
                 }
-                
-		if (getUpdateTime() != null) {
+                if (getUpdateTime() != null) {
                         o.put(UPDATED_CLAIM_NAME, DateUtils.toSecondsSinceEpoch(getUpdateTime()));
                 }
-                
-		return o;
+                return o;
         }
 
 
@@ -218,13 +216,12 @@ public final class ImmediateSubordinate {
          *
          * @throws ParseException If parsing failed.
          */
-        public static ImmediateSubordinate parse(final JSONObject jsonObject)
+        public static SubordinateRecord parse(final JSONObject jsonObject)
                 throws ParseException {
 
                 EntityID id = EntityID.parse(JSONObjectUtils.getString(jsonObject, ID_CLAIM_NAME));
 
                 SubordinateStatement subordinateStatement = null;
-		
                 if (jsonObject.containsKey(SUBORDINATE_STATEMENT_CLAIM_NAME)) {
                         subordinateStatement = SubordinateStatement.parse(
                                 JSONObjectUtils.getString(jsonObject, SUBORDINATE_STATEMENT_CLAIM_NAME));
@@ -246,6 +243,6 @@ public final class ImmediateSubordinate {
                 additionalClaims.remove(REGISTERED_CLAIM_NAME);
                 additionalClaims.remove(UPDATED_CLAIM_NAME);
 
-                return new ImmediateSubordinate(id, subordinateStatement, registered, updated, additionalClaims);
+                return new SubordinateRecord(id, subordinateStatement, registered, updated, additionalClaims);
         }
 }

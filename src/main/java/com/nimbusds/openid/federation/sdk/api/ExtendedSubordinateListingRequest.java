@@ -77,7 +77,7 @@ public class ExtendedSubordinateListingRequest extends FederationAPIRequest {
         /**
          * Optional opaque pagination pointer.
          */
-        private final String from;
+        private final SubordinateListingPageToken from;
 
 
         /**
@@ -251,7 +251,7 @@ public class ExtendedSubordinateListingRequest extends FederationAPIRequest {
          *
          * @return The pagination pointer, {@code null} if none.
          */
-        public String getFrom() {
+        public SubordinateListingPageToken getFrom() {
                 return from;
         }
 
@@ -311,52 +311,40 @@ public class ExtendedSubordinateListingRequest extends FederationAPIRequest {
         public Map<String, List<String>> toParameters() {
 
                 Map<String, List<String>> params = new HashMap<>();
-                
-		if (getPrivateKeyJWT() != null) {
+                if (getPrivateKeyJWT() != null) {
                         params.putAll(getPrivateKeyJWT().toParameters());
                 }
-                
-		if (CollectionUtils.isNotEmpty(getEntityTypes())) {
+                if (CollectionUtils.isNotEmpty(getEntityTypes())) {
                         params.put("entity_type", Identifier.toStringList(getEntityTypes()));
                 }
-                
-		if (trustMarkedOnly()) {
+                if (trustMarkedOnly()) {
                         params.put("trust_marked", Collections.singletonList(trustMarkedOnly() + ""));
                 }
-                
-		if (CollectionUtils.isNotEmpty(getTrustMarkTypes())) {
+                if (CollectionUtils.isNotEmpty(getTrustMarkTypes())) {
                         params.put("trust_mark_type", Identifier.toStringList(getTrustMarkTypes()));
                 }
-                
-		if (intermediateEntitiesOnly()) {
+                if (intermediateEntitiesOnly()) {
                         params.put("intermediate", Collections.singletonList(intermediateEntitiesOnly() + ""));
                 }
-                
-		if (getFrom() != null) {
-                        params.put("from", Collections.singletonList(getFrom()));
+                if (getFrom() != null) {
+                        params.put("from", Collections.singletonList(getFrom().getValue()));
                 }
-                
-		if (getLimit() != null) {
+                if (getLimit() != null) {
                         params.put("limit", Collections.singletonList(getLimit().toString()));
                 }
-                
-		if (getUpdatedAfter() != null) {
+                if (getUpdatedAfter() != null) {
                         params.put("updated_after", Collections.singletonList(DateUtils.toSecondsSinceEpoch(getUpdatedAfter()) + ""));
                 }
-                
-		if (getUpdatedBefore() != null) {
+                if (getUpdatedBefore() != null) {
                         params.put("updated_before", Collections.singletonList(DateUtils.toSecondsSinceEpoch(getUpdatedBefore()) + ""));
                 }
-                
-		if (includeAuditTimestamps()) {
+                if (includeAuditTimestamps()) {
                         params.put("audit_timestamps", Collections.singletonList(includeAuditTimestamps() + ""));
                 }
-                
-		if (CollectionUtils.isNotEmpty(getClaims())) {
+                if (CollectionUtils.isNotEmpty(getClaims())) {
                         params.put("claims", Collections.singletonList(String.join(",", getClaims())));
                 }
-                
-		return Collections.unmodifiableMap(params);
+                return Collections.unmodifiableMap(params);
         }
 
 
@@ -382,42 +370,38 @@ public class ExtendedSubordinateListingRequest extends FederationAPIRequest {
                 }
 
                 List<String> entityTypeValues = params.get("entity_type");
-
                 if (CollectionUtils.isNotEmpty(entityTypeValues)) {
                         Set<EntityType> entityTypes = new HashSet<>();
-                        
-			for (String v: entityTypeValues) {
+                        for (String v: entityTypeValues) {
                                 if (StringUtils.isNotBlank(v)) {
                                         entityTypes.add(EntityType.parse(v));
                                 }
                         }
-                        
-			builder.entityTypes(entityTypes);
+                        builder.entityTypes(entityTypes);
                 }
 
                 builder.trustMarkedOnly("true".equals(MultivaluedMapUtils.getFirstValue(params, "trust_marked")));
 
                 List<String> trustMarkTypeValues = params.get("trust_mark_type");
-                
-		if (CollectionUtils.isNotEmpty(trustMarkTypeValues)) {
+                if (CollectionUtils.isNotEmpty(trustMarkTypeValues)) {
                         Set<TrustMarkType> trustMarkTypes = new HashSet<>();
-                        
-			for (String v: trustMarkTypeValues) {
+                        for (String v: trustMarkTypeValues) {
                                 if (StringUtils.isNotBlank(v)) {
                                         trustMarkTypes.add(new TrustMarkType(v));
                                 }
                         }
-                        
-			builder.trustMarkTypes(trustMarkTypes);
+                        builder.trustMarkTypes(trustMarkTypes);
                 }
 
                 builder.intermediateEntitiesOnly("true".equals(MultivaluedMapUtils.getFirstValue(params, "intermediate")));
 
-                builder.from(MultivaluedMapUtils.getFirstValue(params, "from"));
+                String fromValue = MultivaluedMapUtils.getFirstValue(params, "from");
+                if (StringUtils.isNotBlank(fromValue)) {
+                        builder.from(new SubordinateListingPageToken(fromValue));
+                }
 
                 String limitValue = MultivaluedMapUtils.getFirstValue(params, "limit");
-                
-		if (StringUtils.isNotBlank(limitValue)) {
+                if (StringUtils.isNotBlank(limitValue)) {
                         try {
                                 builder.limit(Integer.parseInt(limitValue));
                         } catch (NumberFormatException e) {
@@ -426,22 +410,19 @@ public class ExtendedSubordinateListingRequest extends FederationAPIRequest {
                 }
 
                 String updatedAfterValue = MultivaluedMapUtils.getFirstValue(params, "updated_after");
-                
-		if (StringUtils.isNotBlank(updatedAfterValue)) {
+                if (StringUtils.isNotBlank(updatedAfterValue)) {
                         builder.updatedAfter(parseEpochSeconds(updatedAfterValue, "updated_after"));
                 }
 
                 String updatedBeforeValue = MultivaluedMapUtils.getFirstValue(params, "updated_before");
-                
-		if (StringUtils.isNotBlank(updatedBeforeValue)) {
+                if (StringUtils.isNotBlank(updatedBeforeValue)) {
                         builder.updatedBefore(parseEpochSeconds(updatedBeforeValue, "updated_before"));
                 }
 
                 builder.auditTimestamps("true".equals(MultivaluedMapUtils.getFirstValue(params, "audit_timestamps")));
 
                 String claimsValue = MultivaluedMapUtils.getFirstValue(params, "claims");
-                
-		if (StringUtils.isNotBlank(claimsValue)) {
+                if (StringUtils.isNotBlank(claimsValue)) {
                         List<String> claims = new LinkedList<>();
                         for (String v: claimsValue.split(",")) {
                                 if (StringUtils.isNotBlank(v)) {
@@ -516,7 +497,7 @@ public class ExtendedSubordinateListingRequest extends FederationAPIRequest {
                 private boolean trustMarked;
                 private Set<TrustMarkType> trustMarkTypes;
                 private boolean intermediate;
-                private String from;
+                private SubordinateListingPageToken from;
                 private Integer limit;
                 private Date updatedAfter;
                 private Date updatedBefore;
@@ -612,7 +593,7 @@ public class ExtendedSubordinateListingRequest extends FederationAPIRequest {
                  *
                  * @return This builder.
                  */
-                public Builder from(final String from) {
+                public Builder from(final SubordinateListingPageToken from) {
                         this.from = from;
                         return this;
                 }
