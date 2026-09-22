@@ -139,7 +139,7 @@ public final class FederationError {
          */
         public static final ErrorObject PAGE_NOT_FOUND = new ErrorObject(
                 "page_not_found",
-                "The requested page cannot be found",
+                "The requested page is not found",
                 HTTPResponse.SC_NOT_FOUND);
 
 

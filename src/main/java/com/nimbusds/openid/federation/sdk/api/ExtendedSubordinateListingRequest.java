@@ -111,79 +111,6 @@ public class ExtendedSubordinateListingRequest extends FederationAPIRequest {
         private final List<String> claims;
 
 
-        /**
-         * Creates a new extended subordinate listing request. To set the
-         * pagination, audit timestamp and selected claim parameters use the
-         * {@link Builder}.
-         *
-         * @param endpoint The extended subordinate list endpoint. Must not be
-         *                 {@code null}.
-         */
-        public ExtendedSubordinateListingRequest(final URI endpoint) {
-                this(new Builder(endpoint));
-        }
-
-
-        /**
-         * Creates a new extended subordinate listing request. To set the
-         * pagination, audit timestamp and selected claim parameters use the
-         * {@link Builder}.
-         *
-         * @param endpoint       The extended subordinate list endpoint. Must
-         *                       not be {@code null}.
-         * @param entityTypes    The entity types to include in the listing,
-         *                       empty set or {@code null} for any.
-         * @param trustMarked    {@code true} to include only entities with
-         *                       valid trust marks.
-         * @param trustMarkTypes The trust mark types to filter the entities,
-         *                       empty set or {@code null} for any.
-         * @param intermediate   {@code true} to include only intermediate
-         *                       entities.
-         */
-        public ExtendedSubordinateListingRequest(final URI endpoint,
-                                                 final Set<EntityType> entityTypes,
-                                                 final boolean trustMarked,
-                                                 final Set<TrustMarkType> trustMarkTypes,
-                                                 final boolean intermediate) {
-
-                this(endpoint, null, entityTypes, trustMarked, trustMarkTypes, intermediate);
-        }
-
-
-        /**
-         * Creates a new extended subordinate listing request. To set the
-         * pagination, audit timestamp and selected claim parameters use the
-         * {@link Builder}.
-         *
-         * @param endpoint       The extended subordinate list endpoint. Must
-         *                       not be {@code null}.
-         * @param privateKeyJWT  Optional {@code private_key_jwt} authentication,
-         *                       {@code null} if none.
-         * @param entityTypes    The entity types to include in the listing,
-         *                       empty set or {@code null} for any.
-         * @param trustMarked    {@code true} to include only entities with
-         *                       valid trust marks.
-         * @param trustMarkTypes The trust mark types to filter the entities,
-         *                       empty set or {@code null} for any.
-         * @param intermediate   {@code true} to include only intermediate
-         *                       entities.
-         */
-        public ExtendedSubordinateListingRequest(final URI endpoint,
-                                                 final PrivateKeyJWT privateKeyJWT,
-                                                 final Set<EntityType> entityTypes,
-                                                 final boolean trustMarked,
-                                                 final Set<TrustMarkType> trustMarkTypes,
-                                                 final boolean intermediate) {
-
-                this(new Builder(endpoint)
-                        .privateKeyJWT(privateKeyJWT)
-                        .entityTypes(entityTypes)
-                        .trustMarkedOnly(trustMarked)
-                        .trustMarkTypes(trustMarkTypes)
-                        .intermediateEntitiesOnly(intermediate));
-        }
-
-
         private ExtendedSubordinateListingRequest(final Builder builder) {
 
                 super(builder.endpoint, builder.privateKeyJWT);
@@ -359,8 +286,8 @@ public class ExtendedSubordinateListingRequest extends FederationAPIRequest {
          *
          * @throws ParseException If parsing failed.
          */
-        public static ExtendedSubordinateListingRequest parse(final HTTPRequest.Method method,
-                                                              final Map<String, List<String>> params)
+        private static ExtendedSubordinateListingRequest parse(final HTTPRequest.Method method,
+                                                               final Map<String, List<String>> params)
                 throws ParseException {
 
                 Builder builder = new Builder((URI) null);
@@ -659,11 +586,23 @@ public class ExtendedSubordinateListingRequest extends FederationAPIRequest {
                  * Sets the additional claims to include for each returned entity.
                  *
                  * @param claims The additional claims, empty list or {@code null}
-                 *               if none.
+                 *               if none. A claim name must not contain a comma,
+                 *               which serves as the value separator.
                  *
                  * @return This builder.
+                 *
+                 * @throws IllegalArgumentException If a claim name contains a
+                 *                                  comma.
                  */
                 public Builder claims(final List<String> claims) {
+                        if (claims != null) {
+                                for (String claim: claims) {
+                                        if (claim != null && claim.contains(",")) {
+                                                throw new IllegalArgumentException("The claim name must not contain a comma: " + claim);
+                                        }
+                                }
+                        }
+                        
                         this.claims = claims;
                         return this;
                 }

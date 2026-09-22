@@ -46,13 +46,13 @@ public class ExtendedSubordinateListingSuccessResponse extends ExtendedSubordina
         /**
          * The immediate subordinate entities claim name.
          */
-        static final String IMMEDIATE_SUBORDINATE_ENTITIES_CLAIM_NAME = "immediate_subordinate_entities";
+        private static final String IMMEDIATE_SUBORDINATE_ENTITIES_CLAIM_NAME = "immediate_subordinate_entities";
 
 
         /**
          * The next page pointer claim name.
          */
-        static final String NEXT_CLAIM_NAME = "next";
+        private static final String NEXT_CLAIM_NAME = "next";
 
 
         /**
@@ -165,8 +165,7 @@ public class ExtendedSubordinateListingSuccessResponse extends ExtendedSubordina
                 JSONArray jsonArray = JSONObjectUtils.getJSONArray(jsonObject, IMMEDIATE_SUBORDINATE_ENTITIES_CLAIM_NAME);
 
                 List<SubordinateRecord> immediateSubordinates = new LinkedList<>();
-                
-		for (JSONObject item: JSONArrayUtils.toJSONObjectList(jsonArray)) {
+                for (JSONObject item: JSONArrayUtils.toJSONObjectList(jsonArray)) {
                         immediateSubordinates.add(SubordinateRecord.parse(item));
                 }
 

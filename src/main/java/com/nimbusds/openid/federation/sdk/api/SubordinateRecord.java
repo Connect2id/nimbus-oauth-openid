@@ -33,9 +33,7 @@ import java.util.Objects;
 /**
  * Subordinate entity record, as returned in the
  * {@code immediate_subordinate_entities} array of a
- * {@link ExtendedSubordinateListingSuccessResponse}. Whether the record
- * represents an immediate subordinate is determined by the API contract, not
- * by this class.
+ * {@link ExtendedSubordinateListingSuccessResponse}.
  * <p>Related specifications:
  * <ul>
  *     <li>OpenID Federation Extended Subordinate Listing 1.0, section 3.3.
@@ -46,7 +44,7 @@ public final class SubordinateRecord {
 
 
         /**
-         * The reserved claim names with a dedicated accessor.
+         * The claim names with a dedicated accessor.
          */
         private static final String ID_CLAIM_NAME = "id";
         private static final String SUBORDINATE_STATEMENT_CLAIM_NAME = "subordinate_statement";
@@ -55,7 +53,7 @@ public final class SubordinateRecord {
 
 
         /**
-         * The entity identifier of the subject entity.
+         * The entity identifier of the subject.
          */
         private final EntityID id;
 
@@ -74,19 +72,19 @@ public final class SubordinateRecord {
 
 
         /**
-         * The time when the entity was updated, {@code null} if not specified.
+         * The time when the entity was last updated, {@code null} if not specified.
          */
         private final Date updated;
 
 
         /**
-         * The additional selected claims, empty if none.
+         * Additional selected claims, empty if none.
          */
         private final JSONObject additionalClaims;
 
 
         /**
-         * Creates a new immediate subordinate record.
+         * Creates a new subordinate record.
          *
          * @param id The entity identifier. Must not be {@code null}.
          */
@@ -96,7 +94,7 @@ public final class SubordinateRecord {
 
 
         /**
-         * Creates a new immediate subordinate record.
+         * Creates a new subordinate record.
          *
          * @param id                   The entity identifier. Must not be
          *                             {@code null}.
@@ -104,7 +102,7 @@ public final class SubordinateRecord {
          *                             if not specified.
          * @param registered           The time when the entity was registered,
          *                             {@code null} if not specified.
-         * @param updated              The time when the entity was updated,
+         * @param updated              The time when the entity was last updated,
          *                             {@code null} if not specified.
          * @param additionalClaims     The additional selected claims (such as
          *                             {@code trust_marks} or {@code metadata}),
@@ -127,7 +125,7 @@ public final class SubordinateRecord {
 
 
         /**
-         * Returns the entity identifier of the subject entity.
+         * Returns the entity identifier of the subject.
          *
          * @return The entity identifier.
          */
@@ -161,7 +159,7 @@ public final class SubordinateRecord {
 
 
         /**
-         * Returns the time when the entity was updated.
+         * Returns the time when the entity was last updated.
          *
          * @return The update time, {@code null} if not specified.
          */
@@ -184,7 +182,7 @@ public final class SubordinateRecord {
 
 
         /**
-         * Returns a JSON object representation of this immediate subordinate
+         * Returns a JSON object representation of this subordinate
          * record.
          *
          * @return The JSON object.
@@ -208,11 +206,11 @@ public final class SubordinateRecord {
 
 
         /**
-         * Parses an immediate subordinate record from the specified JSON object.
+         * Parses an subordinate record from the specified JSON object.
          *
          * @param jsonObject The JSON object. Must not be {@code null}.
          *
-         * @return The immediate subordinate record.
+         * @return The subordinate record.
          *
          * @throws ParseException If parsing failed.
          */
