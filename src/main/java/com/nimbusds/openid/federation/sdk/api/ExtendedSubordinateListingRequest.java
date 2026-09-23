@@ -598,11 +598,11 @@ public class ExtendedSubordinateListingRequest extends FederationAPIRequest {
                         if (claims != null) {
                                 for (String claim: claims) {
                                         if (claim != null && claim.contains(",")) {
-                                                throw new IllegalArgumentException("The claim name must not contain a comma: " + claim);
+                                                throw new IllegalArgumentException(
+                                                        "The claim name must not contain a comma");
                                         }
                                 }
                         }
-                        
                         this.claims = claims;
                         return this;
                 }

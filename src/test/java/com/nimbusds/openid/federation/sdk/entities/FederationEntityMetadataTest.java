@@ -41,6 +41,7 @@ class FederationEntityMetadataTest {
 
                 assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("federation_fetch_endpoint"));
                 assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("federation_list_endpoint"));
+                assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("federation_extended_list_endpoint"));
                 assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("federation_resolve_endpoint"));
                 assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("federation_trust_mark_status_endpoint"));
                 assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("federation_trust_mark_list_endpoint"));
@@ -56,7 +57,7 @@ class FederationEntityMetadataTest {
                 assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("policy_uri"));
                 assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("information_uri"));
                 assertTrue(FederationEntityMetadata.getRegisteredParameterNames().contains("organization_uri"));
-                assertEquals(17, FederationEntityMetadata.getRegisteredParameterNames().size());
+                assertEquals(18, FederationEntityMetadata.getRegisteredParameterNames().size());
         }
 
 
@@ -75,6 +76,11 @@ class FederationEntityMetadataTest {
                 URI listEndpoint = URI.create("https://c2id.com/fed/list");
                 metadata.setListEndpointURI(listEndpoint);
                 assertEquals(listEndpoint, metadata.getListEndpointURI());
+
+                assertNull(metadata.getExtendedListEndpointURI());
+                URI extendedListEndpoint = URI.create("https://c2id.com/fed/extended-list");
+                metadata.setExtendedListEndpointURI(extendedListEndpoint);
+                assertEquals(extendedListEndpoint, metadata.getExtendedListEndpointURI());
 
                 assertNull(metadata.getResolveEndpointURI());
                 URI resolveEndpoint = URI.create("https://c2id.com/fed/resolve");
@@ -155,10 +161,11 @@ class FederationEntityMetadataTest {
 
                 JSONObject jsonObject = metadata.toJSONObject();
 
-                assertEquals(17, jsonObject.size());
+                assertEquals(18, jsonObject.size());
 
                 assertEquals(fetchEndpoint.toString(), jsonObject.get("federation_fetch_endpoint"));
                 assertEquals(listEndpoint.toString(), jsonObject.get("federation_list_endpoint"));
+                assertEquals(extendedListEndpoint.toString(), jsonObject.get("federation_extended_list_endpoint"));
                 assertEquals(resolveEndpoint.toString(), jsonObject.get("federation_resolve_endpoint"));
                 assertEquals(tmStatusEndpoint.toString(), jsonObject.get("federation_trust_mark_status_endpoint"));
                 assertEquals(tmListEndpoint.toString(), jsonObject.get("federation_trust_mark_list_endpoint"));
@@ -179,6 +186,7 @@ class FederationEntityMetadataTest {
 
                 assertEquals(fetchEndpoint, metadata.getFetchEndpointURI());
                 assertEquals(listEndpoint, metadata.getListEndpointURI());
+                assertEquals(extendedListEndpoint, metadata.getExtendedListEndpointURI());
                 assertEquals(resolveEndpoint, metadata.getResolveEndpointURI());
                 assertEquals(tmStatusEndpoint, metadata.getTrustMarkStatusEndpointURI());
                 assertEquals(tmListEndpoint, metadata.getTrustMarkListEndpointURI());
