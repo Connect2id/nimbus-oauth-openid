@@ -55,6 +55,15 @@ public interface ReadOnlyFederationEntityMetadata {
 
 
         /**
+         * Gets the federation extended list endpoint. Corresponds to the
+         * {@code federation_extended_list_endpoint} metadata field.
+         *
+         * @return The federation extended list endpoint, {@code null} if not specified.
+         */
+        URI getExtendedListEndpointURI();
+
+
+        /**
          * Gets the federation resolve endpoint. Corresponds to the
          * {@code federation_resolve_endpoint} metadata field.
          *
