@@ -21,7 +21,9 @@ package com.nimbusds.openid.federation.sdk.api;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.auth.PrivateKeyJWT;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
+import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Subject;
+import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import com.nimbusds.oauth2.sdk.util.URIUtils;
@@ -58,9 +60,9 @@ public class ResolveEntityRequest extends FederationAPIRequest {
 
 
         /**
-         * The optional specific entity type to resolve.
+         * The optional specific entity types to resolve.
          */
-        private final EntityType entityType;
+        private final Set<EntityType> entityTypes;
 
 
         /**
@@ -69,14 +71,15 @@ public class ResolveEntityRequest extends FederationAPIRequest {
          * @param endpoint    The resolve endpoint. Must not be {@code null}.
          * @param subject     The subject. Must not be {@code null}.
          * @param trustAnchor The trust anchor. Must not be {@code null}.
-         * @param entityType  The specific entity type to resolve, {@code null} if not specified.
+         * @param entityTypes The specific entity types to resolve, empty set or
+         *                    {@code null} if not specified.
          */
         public ResolveEntityRequest(final URI endpoint,
                                     final Subject subject,
                                     final EntityID trustAnchor,
-                                    final EntityType entityType) {
+                                    final Set<EntityType> entityTypes) {
 
-                this(endpoint, null, subject, trustAnchor, entityType);
+                this(endpoint, null, subject, trustAnchor, entityTypes);
         }
 
 
@@ -88,18 +91,21 @@ public class ResolveEntityRequest extends FederationAPIRequest {
          *                      none.
          * @param subject       The subject. Must not be {@code null}.
          * @param trustAnchor   The trust anchor. Must not be {@code null}.
-         * @param entityType    The specific entity type to resolve, {@code null} if not specified.
+         * @param entityTypes   The specific entity types to resolve, empty set or
+         *                      {@code null} if not specified.
          */
         public ResolveEntityRequest(final URI endpoint,
                                     final PrivateKeyJWT privateKeyJWT,
                                     final Subject subject,
                                     final EntityID trustAnchor,
-                                    final EntityType entityType) {
+                                    final Set<EntityType> entityTypes) {
 
                 super(endpoint, privateKeyJWT);
                 this.subject = Objects.requireNonNull(subject);
                 this.trustAnchor = Objects.requireNonNull(trustAnchor);
-                this.entityType = entityType;
+                this.entityTypes = entityTypes != null ?
+                        Collections.unmodifiableSet(entityTypes) :
+                        Collections.emptySet();
         }
 
 
@@ -134,12 +140,12 @@ public class ResolveEntityRequest extends FederationAPIRequest {
 
 
         /**
-         * Returns the entity type to resolve.
+         * Returns the entity types to resolve.
          *
-         * @return The entity type to resolve.
+         * @return The entity types, empty set if not specified.
          */
-        public EntityType getEntityType() {
-                return entityType;
+        public Set<EntityType> getEntityTypes() {
+                return entityTypes;
         }
 
 
@@ -151,8 +157,8 @@ public class ResolveEntityRequest extends FederationAPIRequest {
                 }
                 params.put("sub", Collections.singletonList(getSubject().getValue()));
                 params.put("trust_anchor", Collections.singletonList(getTrustAnchor().getValue()));
-                if (getEntityType() != null) {
-                        params.put("entity_type", Collections.singletonList(getEntityType().getValue()));
+                if (CollectionUtils.isNotEmpty(getEntityTypes())) {
+                        params.put("entity_type", Identifier.toStringList(getEntityTypes()));
                 }
                 return params;
         }
@@ -189,13 +195,18 @@ public class ResolveEntityRequest extends FederationAPIRequest {
                 }
                 EntityID anchor = new EntityID(value);
 
-                EntityType entityType = null;
-                value = MultivaluedMapUtils.getFirstValue(params, "entity_type");
-                if (StringUtils.isNotBlank(value)) {
-                        entityType = new EntityType(value);
+                Set<EntityType> entityTypes = null;
+                List<String> entityTypeValues = params.get("entity_type");
+                if (CollectionUtils.isNotEmpty(entityTypeValues)) {
+                        entityTypes = new HashSet<>();
+                        for (String v: entityTypeValues) {
+                                if (StringUtils.isNotBlank(v)) {
+                                        entityTypes.add(EntityType.parse(v));
+                                }
+                        }
                 }
 
-                return new ResolveEntityRequest(null, privateKeyJWT, subject, anchor, entityType);
+                return new ResolveEntityRequest(null, privateKeyJWT, subject, anchor, entityTypes);
         }
 
 
@@ -225,6 +236,6 @@ public class ResolveEntityRequest extends FederationAPIRequest {
                         request.getPrivateKeyJWT(),
                         request.getSubject(),
                         request.getTrustAnchor(),
-                        request.getEntityType());
+                        request.getEntityTypes());
         }
 }

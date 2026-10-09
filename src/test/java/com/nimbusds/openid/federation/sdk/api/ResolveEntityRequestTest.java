@@ -26,6 +26,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.auth.PrivateKeyJWT;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.ClientID;
+import com.nimbusds.oauth2.sdk.id.Identifier;
 import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.MultivaluedMapUtils;
 import com.nimbusds.openid.federation.sdk.entities.EntityID;
@@ -33,8 +34,12 @@ import com.nimbusds.openid.federation.sdk.entities.EntityType;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -93,19 +98,19 @@ class ResolveEntityRequestTest {
                         ENDPOINT,
                         SUBJECT,
                         ANCHOR,
-                        entityType
+                        Collections.singleton(entityType)
                 );
 
                 assertEquals(ENDPOINT, request.getEndpointURI());
                 assertEquals(SUBJECT, request.getSubject());
                 assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
                 assertEquals(ANCHOR, request.getTrustAnchor());
-                assertEquals(entityType, request.getEntityType());
+                assertEquals(Collections.singleton(entityType), request.getEntityTypes());
 
                 Map<String, List<String>> params = request.toParameters();
                 assertEquals(SUBJECT.getValue(), MultivaluedMapUtils.getFirstValue(params, "sub"));
                 assertEquals(ANCHOR.getValue(), MultivaluedMapUtils.getFirstValue(params, "trust_anchor"));
-                assertEquals(entityType.getValue(), MultivaluedMapUtils.getFirstValue(params, "entity_type"));
+                assertEquals(Collections.singletonList(entityType.getValue()), params.get("entity_type"));
                 assertEquals(3, params.size());
 
                 HTTPRequest httpRequest = request.toHTTPRequest();
@@ -118,14 +123,14 @@ class ResolveEntityRequestTest {
                 assertEquals(SUBJECT, request.getSubject());
                 assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
                 assertEquals(ANCHOR, request.getTrustAnchor());
-                assertEquals(entityType, request.getEntityType());
+                assertEquals(Collections.singleton(entityType), request.getEntityTypes());
 
                 request = ResolveEntityRequest.parse(HTTPRequest.Method.GET, params);
                 assertNull(request.getEndpointURI());
                 assertEquals(SUBJECT, request.getSubject());
                 assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
                 assertEquals(ANCHOR, request.getTrustAnchor());
-                assertEquals(entityType, request.getEntityType());
+                assertEquals(Collections.singleton(entityType), request.getEntityTypes());
         }
 
 
@@ -140,21 +145,21 @@ class ResolveEntityRequestTest {
                         PRIVATE_KEY_JWT,
                         SUBJECT,
                         ANCHOR,
-                        entityType
+                        Collections.singleton(entityType)
                 );
 
                 assertEquals(ENDPOINT, request.getEndpointURI());
                 assertEquals(SUBJECT, request.getSubject());
                 assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
                 assertEquals(ANCHOR, request.getTrustAnchor());
-                assertEquals(entityType, request.getEntityType());
+                assertEquals(Collections.singleton(entityType), request.getEntityTypes());
 
                 Map<String, List<String>> params = request.toParameters();
                 assertEquals(PrivateKeyJWT.CLIENT_ASSERTION_TYPE, MultivaluedMapUtils.getFirstValue(params, "client_assertion_type"));
                 assertEquals(PRIVATE_KEY_JWT.getClientAssertion().serialize(), MultivaluedMapUtils.getFirstValue(params, "client_assertion"));
                 assertEquals(SUBJECT.getValue(), MultivaluedMapUtils.getFirstValue(params, "sub"));
                 assertEquals(ANCHOR.getValue(), MultivaluedMapUtils.getFirstValue(params, "trust_anchor"));
-                assertEquals(entityType.getValue(), MultivaluedMapUtils.getFirstValue(params, "entity_type"));
+                assertEquals(Collections.singletonList(entityType.getValue()), params.get("entity_type"));
                 assertEquals(5, params.size());
 
                 HTTPRequest httpRequest = request.toHTTPRequest();
@@ -169,7 +174,7 @@ class ResolveEntityRequestTest {
                 assertEquals(SUBJECT, request.getSubject());
                 assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
                 assertEquals(ANCHOR, request.getTrustAnchor());
-                assertEquals(entityType, request.getEntityType());
+                assertEquals(Collections.singleton(entityType), request.getEntityTypes());
 
                 request = ResolveEntityRequest.parse(HTTPRequest.Method.POST, params);
                 assertNull(request.getEndpointURI());
@@ -177,7 +182,7 @@ class ResolveEntityRequestTest {
                 assertEquals(SUBJECT, request.getSubject());
                 assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
                 assertEquals(ANCHOR, request.getTrustAnchor());
-                assertEquals(entityType, request.getEntityType());
+                assertEquals(Collections.singleton(entityType), request.getEntityTypes());
 
                 // With GET private_key_jwt is ignored
                 request = ResolveEntityRequest.parse(HTTPRequest.Method.GET, params);
@@ -186,7 +191,7 @@ class ResolveEntityRequestTest {
                 assertEquals(SUBJECT, request.getSubject());
                 assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
                 assertEquals(ANCHOR, request.getTrustAnchor());
-                assertEquals(entityType, request.getEntityType());
+                assertEquals(Collections.singleton(entityType), request.getEntityTypes());
         }
 
 
@@ -205,7 +210,7 @@ class ResolveEntityRequestTest {
                 assertEquals(SUBJECT, request.getSubject());
                 assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
                 assertEquals(ANCHOR, request.getTrustAnchor());
-                assertNull(request.getEntityType());
+                assertTrue(request.getEntityTypes().isEmpty());
 
                 Map<String, List<String>> params = request.toParameters();
                 assertEquals(SUBJECT.getValue(), MultivaluedMapUtils.getFirstValue(params, "sub"));
@@ -222,14 +227,51 @@ class ResolveEntityRequestTest {
                 assertEquals(SUBJECT, request.getSubject());
                 assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
                 assertEquals(ANCHOR, request.getTrustAnchor());
-                assertNull(request.getEntityType());
+                assertTrue(request.getEntityTypes().isEmpty());
 
                 request = ResolveEntityRequest.parse(HTTPRequest.Method.GET, params);
                 assertNull(request.getEndpointURI());
                 assertEquals(SUBJECT, request.getSubject());
                 assertEquals(new EntityID(SUBJECT), request.getSubjectEntityID());
                 assertEquals(ANCHOR, request.getTrustAnchor());
-                assertNull(request.getEntityType());
+                assertTrue(request.getEntityTypes().isEmpty());
+        }
+
+
+        @Test
+        void lifeCycleMultipleEntityTypes()
+                throws Exception {
+
+                Set<EntityType> entityTypes = new HashSet<>(Arrays.asList(
+                        EntityType.OPENID_PROVIDER, EntityType.OPENID_RELYING_PARTY));
+
+                ResolveEntityRequest request = new ResolveEntityRequest(
+                        ENDPOINT,
+                        SUBJECT,
+                        ANCHOR,
+                        entityTypes
+                );
+
+                assertEquals(ENDPOINT, request.getEndpointURI());
+                assertEquals(entityTypes, request.getEntityTypes());
+
+                Map<String, List<String>> params = request.toParameters();
+                assertEquals(Identifier.toStringList(entityTypes), params.get("entity_type"));
+                assertEquals(3, params.size());
+
+                HTTPRequest httpRequest = request.toHTTPRequest();
+                assertEquals(HTTPRequest.Method.GET, httpRequest.getMethod());
+                assertEquals(params, httpRequest.getQueryStringParameters());
+
+                request = ResolveEntityRequest.parse(httpRequest);
+                assertEquals(entityTypes, request.getEntityTypes());
+
+                request = ResolveEntityRequest.parse(HTTPRequest.Method.GET, params);
+                assertEquals(entityTypes, request.getEntityTypes());
+
+                request = ResolveEntityRequest.parse(HTTPRequest.Method.POST, params);
+                assertNull(request.getPrivateKeyJWT());
+                assertEquals(entityTypes, request.getEntityTypes());
         }
 
 
