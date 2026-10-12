@@ -49,7 +49,7 @@ class TLSUtilsTest {
 
                 List<X509Certificate> certChain = X509CertChainUtils.parse(new File("src/test/resources/connect2id-com-chain.pem"));
 
-                assertEquals(3, certChain.size());
+                assertEquals(4, certChain.size());
 
                 certChain.remove(0); // remove site cert for c2id.net
 
@@ -78,7 +78,7 @@ class TLSUtilsTest {
                 // PEM cert chain needs to be updated once a year
                 List<X509Certificate> certChain = X509CertChainUtils.parse(new File("src/test/resources/connect2id-com-chain.pem"));
 
-                assertEquals(3, certChain.size());
+                assertEquals(4, certChain.size());
 
                 certChain.remove(1); // remove intermediate cert
                 certChain.remove(1); // remove root cert
