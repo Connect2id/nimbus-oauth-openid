@@ -24,6 +24,7 @@ import com.nimbusds.openid.federation.sdk.entities.EntityType;
 import com.nimbusds.openid.federation.sdk.entities.UnsupportedEntityTypeException;
 import net.jcip.annotations.ThreadSafe;
 
+import java.util.Collections;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -115,10 +116,21 @@ public interface TrustChainRetriever {
          *                                        entity does not support the specified entity
          *                                        type.
          */
-        TrustChainSet retrieve(final EntityID target,
+        default TrustChainSet retrieve(final EntityID target,
                                final EntityType targetEntityType,
                                final Consumer<Throwable> exceptionAccumulator)
-                throws UnsupportedEntityTypeException;
+                throws UnsupportedEntityTypeException {
+
+                if (targetEntityType != null) {
+                        return retrieve(target,
+                                        Collections.singleton(targetEntityType),
+                                        exceptionAccumulator);
+                } else {
+                        return retrieve(target,
+                                        (Set<EntityType>) null,
+                                        exceptionAccumulator);
+                }
+        }
 
 
         /**

@@ -209,24 +209,6 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 
 
         @Override
-        public TrustChainSet retrieve(final EntityID target,
-                                      final EntityType targetEntityType,
-                                      final Consumer<Throwable> exceptionAccumulator)
-                throws UnsupportedEntityTypeException {
-
-                if (targetEntityType != null) {
-                        return retrieve(target,
-                                        Collections.singleton(targetEntityType),
-                                        exceptionAccumulator);
-                } else {
-                        return retrieve(target,
-                                        (Set<EntityType>) null,
-                                        exceptionAccumulator);
-                }
-        }
-
-
-        @Override
         public TrustChainSet retrieve(final EntityConfiguration entityConfiguration,
                                       final Consumer<Throwable> exceptionAccumulator) {
 
