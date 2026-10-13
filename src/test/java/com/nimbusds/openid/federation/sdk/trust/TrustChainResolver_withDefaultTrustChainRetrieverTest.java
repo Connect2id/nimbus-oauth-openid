@@ -303,8 +303,8 @@ class TrustChainResolver_withDefaultTrustChainRetrieverTest {
                         new DefaultTrustChainRetriever(entityStatementRetriever, entityStatementRetriever));
 
                 // When
-                TrustChainSet firstResolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
-                TrustChainSet secondResolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                TrustChainSet firstResolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, (EntityType) null);
+                TrustChainSet secondResolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, (EntityType) null);
 
                 // Then
                 assertEquals(1, firstResolvedChains.size());

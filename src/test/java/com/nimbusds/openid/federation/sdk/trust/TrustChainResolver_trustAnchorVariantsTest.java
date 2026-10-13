@@ -264,8 +264,11 @@ class TrustChainResolver_trustAnchorVariantsTest {
                                                         final EntityType targetEntityType,
                                                         final TrustChainSet chains) {
 
+                        Set<EntityType> targetEntityTypes = targetEntityType != null ?
+                                Collections.singleton(targetEntityType) :
+                                null;
                         try {
-                                doReturn(chains).when(retriever).retrieve(eq(target), eq(targetEntityType), notNull());
+                                doReturn(chains).when(retriever).retrieve(eq(target), eq(targetEntityTypes), notNull());
                         } catch (UnsupportedEntityTypeException e) {
                                 throw new RuntimeException(e);
                         }
@@ -353,13 +356,13 @@ class TrustChainResolver_trustAnchorVariantsTest {
                 TrustChainResolver resolverUnderTest = createTestResolver(anchorECs, chainRetriever);
 
                 // When
-                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, (EntityType) null);
 
                 // Then
                 verify(chainRetriever).initWithTrustAnchorEntityConfigurations(
                         eq(new HashSet<>(anchorECs)),
                         eq(TrustChainRetrieverSettings.DEFAULT));
-                verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(), notNull());
+                verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(Set.class), notNull());
 
                 assertEquals(1, resolvedChains.size());
                 assertEquals(ANCHOR_ID, resolvedChains.getShortest().getTrustAnchorEntityID());
@@ -389,13 +392,13 @@ class TrustChainResolver_trustAnchorVariantsTest {
                 TrustChainResolver resolverUnderTest = createTestResolver(anchors, chainRetriever);
 
                 // When
-                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, (EntityType) null);
 
                 // Then
                 verify(chainRetriever).initWithTrustAnchorEntityIDs(
                         eq(expectedAnchorIDs),
                         eq(TrustChainRetrieverSettings.DEFAULT));
-                verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(), notNull());
+                verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(Set.class), notNull());
 
                 assertEquals(1, resolvedChains.size());
                 assertEquals(ANCHOR2_ID, resolvedChains.getShortest().getTrustAnchorEntityID());
@@ -418,13 +421,13 @@ class TrustChainResolver_trustAnchorVariantsTest {
 
                 // When / Then
                 try {
-                        resolverUnderTest.resolveTrustChains(ANCHOR_ID, null);
+                        resolverUnderTest.resolveTrustChains(ANCHOR_ID, (EntityType) null);
                         fail();
                 } catch (ResolveException e) {
                         assertEquals("Target is trust anchor", e.getMessage());
                 }
 
-                verify(chainRetriever, never()).retrieve(any(EntityID.class), isNull(), isNull());
+                verify(chainRetriever, never()).retrieve(any(EntityID.class), isNull(Set.class), isNull());
         }
 
 
@@ -454,7 +457,7 @@ class TrustChainResolver_trustAnchorVariantsTest {
                 TrustChainResolver resolverUnderTest = createTestResolver(anchorECs, chainRetriever);
 
                 // When
-                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, (EntityType) null);
 
                 // Then
                 assertEquals(1, resolvedChains.size());

@@ -285,8 +285,11 @@ class TrustChainResolver_basicTest {
                                                         final EntityType targetEntityType,
                                                         final TrustChainSet chains) {
 
+                        Set<EntityType> targetEntityTypes = targetEntityType != null ?
+                                Collections.singleton(targetEntityType) :
+                                null;
                         try {
-                                doReturn(chains).when(retriever).retrieve(eq(target), eq(targetEntityType), notNull());
+                                doReturn(chains).when(retriever).retrieve(eq(target), eq(targetEntityTypes), notNull());
                         } catch (UnsupportedEntityTypeException e) {
                                 throw new RuntimeException(e);
                         }
@@ -300,6 +303,9 @@ class TrustChainResolver_basicTest {
                         final TrustChainSet chains,
                         final List<Throwable> exceptions) {
 
+                        Set<EntityType> targetEntityTypes = targetEntityType != null ?
+                                Collections.singleton(targetEntityType) :
+                                null;
                         try {
                                 doAnswer(invocation->{
                                         @SuppressWarnings("unchecked")
@@ -310,7 +316,7 @@ class TrustChainResolver_basicTest {
                                         return chains;
                                 }).when(retriever).retrieve(
                                         eq(target),
-                                        eq(targetEntityType),
+                                        eq(targetEntityTypes),
                                         notNull()
                                 );
                         } catch (UnsupportedEntityTypeException e) {
@@ -325,8 +331,11 @@ class TrustChainResolver_basicTest {
                                                        final EntityType targetEntityType,
                                                        final UnsupportedEntityTypeException exception) {
 
+                        Set<EntityType> targetEntityTypes = targetEntityType != null ?
+                                Collections.singleton(targetEntityType) :
+                                null;
                         try {
-                                doThrow(exception).when(retriever).retrieve(eq(target), eq(targetEntityType), notNull());
+                                doThrow(exception).when(retriever).retrieve(eq(target), eq(targetEntityTypes), notNull());
                         } catch (UnsupportedEntityTypeException e) {
                                 throw new RuntimeException(e);
                         }
@@ -412,7 +421,7 @@ class TrustChainResolver_basicTest {
                         chainRetriever);
 
                 try {
-                        resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                        resolverUnderTest.resolveTrustChains(LEAF_ID, (EntityType) null);
                         fail();
                 } catch (ResolveException e) {
                         assertTrue(e.getMessage().contains("JWS algorithm not permitted"));
@@ -435,13 +444,13 @@ class TrustChainResolver_basicTest {
                 TrustChainResolver resolverUnderTest = createTestResolver(chainRetriever);
 
                 // When
-                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, (EntityType) null);
 
                 // Then
                 verify(chainRetriever).initWithTrustAnchorEntityIDs(
                         eq(Collections.singleton(ANCHOR_ID)),
                         eq(TrustChainRetrieverSettings.DEFAULT));
-                verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(), notNull());
+                verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(Set.class), notNull());
 
                 assertEquals(1, resolvedChains.size());
 
@@ -501,7 +510,37 @@ class TrustChainResolver_basicTest {
                 TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, LEAF_ENTITY_TYPE);
 
                 // Then
-                verify(chainRetriever).retrieve(eq(LEAF_ID), eq(LEAF_ENTITY_TYPE), notNull());
+                verify(chainRetriever).retrieve(eq(LEAF_ID), eq(Collections.singleton(LEAF_ENTITY_TYPE)), notNull());
+                assertEquals(1, resolvedChains.size());
+        }
+
+
+        @Test
+        void resolveForwardsEntityTypes()
+                throws Exception {
+
+                // Given
+                Set<EntityType> targetEntityTypes = new LinkedHashSet<>(Arrays.asList(
+                        LEAF_ENTITY_TYPE,
+                        EntityType.OPENID_RELYING_PARTY));
+                TrustChainSet chainsFromRetriever = createValidSingleTrustChainSet();
+                TrustChainRetriever chainRetriever = mock(TrustChainRetriever.class);
+                try {
+                        doReturn(chainsFromRetriever).when(chainRetriever).retrieve(
+                                eq(LEAF_ID),
+                                eq(targetEntityTypes),
+                                notNull());
+                } catch (UnsupportedEntityTypeException e) {
+                        throw new RuntimeException(e);
+                }
+
+                TrustChainResolver resolverUnderTest = createTestResolver(chainRetriever);
+
+                // When
+                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, targetEntityTypes);
+
+                // Then
+                verify(chainRetriever).retrieve(eq(LEAF_ID), eq(targetEntityTypes), notNull());
                 assertEquals(1, resolvedChains.size());
         }
 
@@ -527,7 +566,7 @@ class TrustChainResolver_basicTest {
                         assertEquals(unsupportedEntityType.getMessage(), e.getMessage());
                 }
 
-                verify(chainRetriever).retrieve(eq(LEAF_ID), eq(LEAF_ENTITY_TYPE), notNull());
+                verify(chainRetriever).retrieve(eq(LEAF_ID), eq(Collections.singleton(LEAF_ENTITY_TYPE)), notNull());
         }
 
 
@@ -541,13 +580,13 @@ class TrustChainResolver_basicTest {
 
                 // When / Then
                 try {
-                        resolverUnderTest.resolveTrustChains(ANCHOR_ID, null);
+                        resolverUnderTest.resolveTrustChains(ANCHOR_ID, (EntityType) null);
                         fail();
                 } catch (ResolveException e) {
                         assertEquals("Target is trust anchor", e.getMessage());
                 }
 
-                verify(chainRetriever, never()).retrieve(any(EntityID.class), isNull(EntityType.class), isNull());
+                verify(chainRetriever, never()).retrieve(any(EntityID.class), isNull(Set.class), isNull());
         }
 
 
@@ -564,7 +603,7 @@ class TrustChainResolver_basicTest {
 
                 // When / Then
                 try {
-                        resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                        resolverUnderTest.resolveTrustChains(LEAF_ID, (EntityType) null);
                         fail();
                 } catch (ResolveException e) {
                         assertEquals("No trust chain leading up to a trust anchor", e.getMessage());
@@ -587,7 +626,7 @@ class TrustChainResolver_basicTest {
 
                 // When / Then
                 try {
-                        resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                        resolverUnderTest.resolveTrustChains(LEAF_ID, (EntityType) null);
                         fail();
                 } catch (ResolveException e) {
                         assertEquals("Couldn't resolve trust chain: Fetch failed", e.getMessage());
@@ -613,7 +652,7 @@ class TrustChainResolver_basicTest {
 
                 // When / Then
                 try {
-                        resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                        resolverUnderTest.resolveTrustChains(LEAF_ID, (EntityType) null);
                         fail();
                 } catch (ResolveException e) {
                         assertEquals("Couldn't resolve trust chain due to multiple causes", e.getMessage());
@@ -658,7 +697,7 @@ class TrustChainResolver_basicTest {
 
                 // When / Then
                 try {
-                        resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                        resolverUnderTest.resolveTrustChains(LEAF_ID, (EntityType) null);
                         fail();
                 } catch (ResolveException e) {
                         assertEquals(
@@ -700,7 +739,7 @@ class TrustChainResolver_basicTest {
 
                 // When / Then
                 try {
-                        resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                        resolverUnderTest.resolveTrustChains(LEAF_ID, (EntityType) null);
                         fail();
                 } catch (ResolveException e) {
                         assertEquals(
@@ -730,7 +769,7 @@ class TrustChainResolver_basicTest {
 
                 // When / Then
                 try {
-                        resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                        resolverUnderTest.resolveTrustChains(LEAF_ID, (EntityType) null);
                         fail();
                 } catch (ResolveException e) {
                         assertEquals("Couldn't resolve trust chain: Illegal trust chain: Invalid subordinate statement from https://federation.com: JWT rejected: Another JOSE algorithm expected, or no matching key(s) found", e.getMessage());

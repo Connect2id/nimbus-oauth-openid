@@ -164,7 +164,7 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
 
         @Override
         public TrustChainSet retrieve(final EntityID target,
-                                      final EntityType targetEntityType,
+                                      final Set<EntityType> targetEntityTypes,
                                       final Consumer<Throwable> exceptionAccumulator)
                 throws UnsupportedEntityTypeException {
 
@@ -180,15 +180,49 @@ public class DefaultTrustChainRetriever implements TrustChainRetriever {
                         return new TrustChainSet();
                 }
 
-                if (targetEntityType != null) {
-                        // Target entity must support the specified entity type
-                        if (targetEC.getClaimsSet().getMetadata(targetEntityType) == null) {
-                                throw new UnsupportedEntityTypeException(
-                                        "Entity " + target + " is not " + targetEntityType.getValue());
+                if (CollectionUtils.isNotEmpty(targetEntityTypes)) {
+                        // Target must support at least one of the specified entity types
+                        boolean supported = false;
+                        
+                        for (EntityType targetEntityType: targetEntityTypes) {
+                                if (targetEC.getClaimsSet().getMetadata(targetEntityType) != null) {
+                                        supported = true;
+                                        break;
+                                }
+                        }
+                        
+                        if (!supported) {
+                                if (targetEntityTypes.size() == 1) {
+                                        throw new UnsupportedEntityTypeException(
+                                                "Entity " + target + " is not "
+                                                        + targetEntityTypes.iterator().next().getValue());
+                                } else {
+                                        throw new UnsupportedEntityTypeException(
+                                                "Entity " + target + " is not any of "
+                                                        + targetEntityTypes);
+                                }
                         }
                 }
 
                 return retrieve(targetEC, exceptionAccumulator);
+        }
+
+
+        @Override
+        public TrustChainSet retrieve(final EntityID target,
+                                      final EntityType targetEntityType,
+                                      final Consumer<Throwable> exceptionAccumulator)
+                throws UnsupportedEntityTypeException {
+
+                if (targetEntityType != null) {
+                        return retrieve(target,
+                                        Collections.singleton(targetEntityType),
+                                        exceptionAccumulator);
+                } else {
+                        return retrieve(target,
+                                        (Set<EntityType>) null,
+                                        exceptionAccumulator);
+                }
         }
 
 

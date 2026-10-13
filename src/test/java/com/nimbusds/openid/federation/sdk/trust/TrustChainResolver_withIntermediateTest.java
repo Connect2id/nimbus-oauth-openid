@@ -34,6 +34,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -281,8 +282,11 @@ class TrustChainResolver_withIntermediateTest {
                                                         final EntityType targetEntityType,
                                                         final TrustChainSet chains) {
 
+                        Set<EntityType> targetEntityTypes = targetEntityType != null ?
+                                Collections.singleton(targetEntityType) :
+                                null;
                         try {
-                                doReturn(chains).when(retriever).retrieve(eq(target), eq(targetEntityType), notNull());
+                                doReturn(chains).when(retriever).retrieve(eq(target), eq(targetEntityTypes), notNull());
                         } catch (UnsupportedEntityTypeException e) {
                                 throw new RuntimeException(e);
                         }
@@ -384,13 +388,13 @@ class TrustChainResolver_withIntermediateTest {
                 TrustChainResolver resolverUnderTest = createTestResolver(chainRetriever);
 
                 // When
-                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, (EntityType) null);
 
                 // Then
                 verify(chainRetriever).initWithTrustAnchorEntityIDs(
                         eq(Collections.singleton(ANCHOR_ID)),
                         eq(TrustChainRetrieverSettings.DEFAULT));
-                verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(), notNull());
+                verify(chainRetriever).retrieve(eq(LEAF_ID), isNull(Set.class), notNull());
 
                 assertEquals(1, resolvedChains.size());
 
@@ -457,7 +461,7 @@ class TrustChainResolver_withIntermediateTest {
                 TrustChainResolver resolverUnderTest = createTestResolver(chainRetriever);
 
                 // When
-                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, (EntityType) null);
 
                 // Then
                 assertEquals(2, resolvedChains.size());
@@ -498,7 +502,7 @@ class TrustChainResolver_withIntermediateTest {
                 TrustChainResolver resolverUnderTest = createTestResolver(chainRetriever);
 
                 // When
-                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                TrustChainSet resolvedChains = resolverUnderTest.resolveTrustChains(LEAF_ID, (EntityType) null);
 
                 // Then
                 assertEquals(1, resolvedChains.size());
@@ -549,7 +553,7 @@ class TrustChainResolver_withIntermediateTest {
 
                 // When / Then
                 try {
-                        resolverUnderTest.resolveTrustChains(LEAF_ID, null);
+                        resolverUnderTest.resolveTrustChains(LEAF_ID, (EntityType) null);
                         fail();
                 } catch (ResolveException e) {
                         assertEquals("Couldn't resolve a trust chain due to multiple causes", e.getMessage());
