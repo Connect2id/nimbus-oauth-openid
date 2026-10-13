@@ -40,8 +40,9 @@ import java.util.function.Consumer;
  * <p>To retrieve the trust chains for a target entity, provide either a target
  * entity ID or an entity configuration:
  * <ul>
- *     <li>With a target entity ID, {@see #retrieve(EntityID, EntityType)}.
- *     <li>With an entity configuration, {@see #retrieve(EntityConfiguration)}.
+ *     <li>With a target entity ID, {@see #retrieve(EntityID, Set, Consumer)} or
+ *         {@see #retrieve(EntityID, EntityType, Consumer)}.
+ *     <li>With an entity configuration, {@see #retrieve(EntityConfiguration, Consumer)}.
  * </ul>
  * <p>Implementations of the {@link #retrieve} methods must be thread-safe.
  */
@@ -74,6 +75,29 @@ public interface TrustChainRetriever {
          */
         void initWithTrustAnchorEntityIDs(final Set<EntityID> trustAnchors,
                                           final TrustChainRetrieverSettings settings);
+
+
+        /**
+         * Fetches the trust chains for the specified target entity.
+         *
+         * @param target               The target entity ID. Must not be {@code null}.
+         * @param targetEntityTypes    The expected entity types of the target. The entity types
+         *                             are treated as alternatives: the target is only required
+         *                             to support at least one of them. If {@code null} or empty,
+         *                             an entity type is not specified.
+         * @param exceptionAccumulator Accumulates exceptions encountered during trust chain
+         *                             retrieval. May be {@code null}.
+         *
+         * @return The fetched trust chains, empty set if none could be retrieved.
+         *
+         * @throws UnsupportedEntityTypeException If the retrieved configuration of the target
+         *                                        entity does not support any of the specified
+         *                                        entity types.
+         */
+        TrustChainSet retrieve(final EntityID target,
+                               final Set<EntityType> targetEntityTypes,
+                               final Consumer<Throwable> exceptionAccumulator)
+                throws UnsupportedEntityTypeException;
 
 
         /**

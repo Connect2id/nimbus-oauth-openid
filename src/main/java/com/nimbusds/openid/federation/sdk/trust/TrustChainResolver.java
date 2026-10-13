@@ -100,6 +100,36 @@ public class TrustChainResolver {
         /**
          * Resolves the trust chains for the specified target entity ID.
          *
+         * @param target            The target entity ID. Must not be {@code null}.
+         * @param targetEntityTypes The expected entity types of the target. The entity types are
+         *                          treated as alternatives: the target is only required to
+         *                          support at least one of them. If {@code null} or empty, an
+         *                          entity type is not specified.
+         *
+         * @return The resolved trust chains.
+         *
+         * @throws ResolveException               If no trust chain could be resolved.
+         * @throws UnsupportedEntityTypeException If the target entity configuration does not
+         *                                        support any of the specified entity types.
+         * @throws JOSEException                  On an internal JOSE exception.
+         */
+        public TrustChainSet resolveTrustChains(final EntityID target,
+                                                final Set<EntityType> targetEntityTypes)
+                throws ResolveException, UnsupportedEntityTypeException, JOSEException {
+
+                Objects.requireNonNull(target);
+                ensureTargetIsNotTrustAnchor(target);
+                List<Throwable> accumulatedExceptions = new LinkedList<>();
+                Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(target, targetEntityTypes,
+                        accumulatedExceptions::add);
+
+                return verifyTrustChains(fetchedTrustChains, accumulatedExceptions);
+        }
+
+
+        /**
+         * Resolves the trust chains for the specified target entity ID.
+         *
          * @param target           The target entity ID. Must not be {@code null}.
          * @param targetEntityType The expected entity type of the target, {@code null} if not
          *                         specified.
@@ -115,12 +145,11 @@ public class TrustChainResolver {
                                                 final EntityType targetEntityType)
                 throws ResolveException, UnsupportedEntityTypeException, JOSEException {
 
-                Objects.requireNonNull(target);
-                ensureTargetIsNotTrustAnchor(target);
-                List<Throwable> accumulatedExceptions = new LinkedList<>();
-                Set<TrustChain> fetchedTrustChains = trustChainRetriever.retrieve(target, targetEntityType,
-                                                                                  accumulatedExceptions::add);
-                return verifyTrustChains(fetchedTrustChains, accumulatedExceptions);
+                if (targetEntityType != null) {
+                        return resolveTrustChains(target, Collections.singleton(targetEntityType));
+                } else {
+                        return resolveTrustChains(target, (Set<EntityType>) null);
+                }
         }
 
 

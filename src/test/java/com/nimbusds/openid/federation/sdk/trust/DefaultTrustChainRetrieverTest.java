@@ -1006,6 +1006,87 @@ class DefaultTrustChainRetrieverTest {
 
 
         @Test
+        void retrieveTargetEntityTypes_oneOfAlternativesSupported()
+                throws Exception {
+
+                // Given
+                EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
+                        .fetchEndpoint()
+                        .signingJWK(TA_JWK)
+                        .jwks(TA_JWK_SET)
+                        .build();
+
+                EntityConfiguration leafEC = mockEC(LEAF_ID)
+                        .authorityHints(ANCHOR_ID)
+                        .entityType(AI_AGENT_TYPE)
+                        .signingJWK(LEAF_JWK)
+                        .jwks(LEAF_JWK_SET)
+                        .build();
+
+                SubordinateStatement anchorAboutLeaf = mockSS(ANCHOR_ID, LEAF_ID)
+                        .signedBy(TA_JWK)
+                        .subjectJwks(LEAF_JWK_SET)
+                        .build();
+
+                EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
+                        .putEC(anchorEC)
+                        .putEC(leafEC)
+                        .putSS(ANCHOR_ID, anchorAboutLeaf)
+                        .create();
+
+                DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
+                retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
+                                                       TrustChainRetrieverSettings.DEFAULT);
+
+                Set<EntityType> targetEntityTypes = new LinkedHashSet<>(Arrays.asList(
+                        EntityType.OPENID_PROVIDER,
+                        AI_AGENT_TYPE));
+
+                // When
+                TrustChainSet trustChainSet = retriever.retrieve(LEAF_ID, targetEntityTypes, throwable->fail());
+
+                // Then
+                assertEquals(1, trustChainSet.size());
+                assertEquals(leafEC, trustChainSet.getShortest().getSubjectEntityConfiguration());
+        }
+
+
+        @Test
+        void retrieveTargetEntityTypes_noneOfAlternativesSupported() {
+
+                // Given
+                EntityConfiguration leafEC = mockEC(LEAF_ID)
+                        .authorityHints(ANCHOR_ID)
+                        .entityType(AI_AGENT_TYPE)
+                        .signingJWK(LEAF_JWK)
+                        .jwks(LEAF_JWK_SET)
+                        .build();
+
+                EntityStatementRetriever statementRetriever = new EntityStatementRetrieverMock()
+                        .putEC(leafEC)
+                        .create();
+
+                DefaultTrustChainRetriever retriever = newTrustChainRetriever(statementRetriever);
+                retriever.initWithTrustAnchorEntityIDs(Collections.singleton(ANCHOR_ID),
+                                                       TrustChainRetrieverSettings.DEFAULT);
+
+                Set<EntityType> targetEntityTypes = new LinkedHashSet<>(Arrays.asList(
+                        EntityType.OPENID_PROVIDER,
+                        EntityType.OPENID_RELYING_PARTY));
+
+                // When
+                try {
+                        retriever.retrieve(LEAF_ID, targetEntityTypes, null);
+                        fail();
+                        // Then
+                } catch (UnsupportedEntityTypeException e) {
+                        assertEquals("Entity " + LEAF_ID + " is not any of " + targetEntityTypes,
+                                     e.getMessage());
+                }
+        }
+
+
+        @Test
         void retrieveTargetHasNoAuthorityHints() {
 
                 // Given
