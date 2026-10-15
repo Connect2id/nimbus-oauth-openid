@@ -106,7 +106,7 @@ public class TrustChainResolver {
          *                          support at least one of them. If {@code null} or empty, an
          *                          entity type is not specified.
          *
-         * @return The resolved trust chains.
+         * @return The resolved trust chains. Contains at least one trust chain.
          *
          * @throws ResolveException               If no trust chain could be resolved.
          * @throws UnsupportedEntityTypeException If the target entity configuration does not
@@ -134,7 +134,7 @@ public class TrustChainResolver {
          * @param targetEntityType The expected entity type of the target, {@code null} if not
          *                         specified.
          *
-         * @return The resolved trust chains.
+         * @return The resolved trust chains. Contains at least one trust chain.
          *
          * @throws ResolveException               If no trust chain could be resolved.
          * @throws UnsupportedEntityTypeException If the target entity configuration does not
@@ -159,7 +159,7 @@ public class TrustChainResolver {
          * @param targetEntityConfiguration The target entity configuration. Must not be
          *                                  {@code null}.
          *
-         * @return The resolved trust chains.
+         * @return The resolved trust chains. Contains at least one trust chain.
          *
          * @throws ResolveException If no trust chain could be resolved.
          * @throws JOSEException    On an internal JOSE exception.
