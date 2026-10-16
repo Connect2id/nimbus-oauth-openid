@@ -225,7 +225,16 @@ public class ResolvedEntityStatementTest {
                         JWSAlgorithm.RS256);
 
                 assertNull(resolveStatement.getIssuerTrustChain());
-                assertEquals(3, resolveStatement.getSignedJWT().getHeader().toJSONObject().size());
+
+                SignedJWT jwt = resolveStatement.getSignedJWT();
+                assertEquals(JWSAlgorithm.RS256, jwt.getHeader().getAlgorithm());
+                assertEquals(ResolvedEntityStatement.JOSE_OBJECT_TYPE, jwt.getHeader().getType());
+                assertEquals(RSA_JWK.getKeyID(), jwt.getHeader().getKeyID());
+                assertNull(jwt.getHeader().getCustomParam("trust_chain"));
+                assertEquals(3, jwt.getHeader().toJSONObject().size());
+
+                assertEquals(claimsSet.toJWTClaimsSet(), jwt.getJWTClaimsSet());
+                assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
         }
 
 
