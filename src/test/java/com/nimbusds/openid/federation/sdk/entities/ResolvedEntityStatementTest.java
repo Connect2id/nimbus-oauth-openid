@@ -110,7 +110,6 @@ public class ResolvedEntityStatementTest {
 
                 assertEquals(ResolvedEntityStatement.JOSE_OBJECT_TYPE, new JOSEObjectType("resolve-response+jwt"));
                 assertEquals(ResolvedEntityStatement.CONTENT_TYPE, new ContentType("application", "resolve-response+jwt"));
-                assertEquals("trust_chain", ResolvedEntityStatement.TRUST_CHAIN_HEADER_PARAM_NAME);
         }
 
 
@@ -197,9 +196,7 @@ public class ResolvedEntityStatementTest {
                 assertEquals(alg, jwt.getHeader().getAlgorithm());
                 assertEquals(ResolvedEntityStatement.JOSE_OBJECT_TYPE, jwt.getHeader().getType());
                 assertEquals(RSA_JWK.getKeyID(), jwt.getHeader().getKeyID());
-                assertEquals(
-                        TRUST_CHAIN.toSerializedJWTs(),
-                        jwt.getHeader().getCustomParam(ResolvedEntityStatement.TRUST_CHAIN_HEADER_PARAM_NAME));
+                assertEquals(TRUST_CHAIN.toSerializedJWTs(), jwt.getHeader().getCustomParam("trust_chain"));
                 assertEquals(4, jwt.getHeader().toJSONObject().size());
 
                 assertEquals(claimsSet.toJWTClaimsSet(), jwt.getJWTClaimsSet());

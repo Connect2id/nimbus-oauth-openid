@@ -25,6 +25,7 @@ import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.factories.DefaultJWSSignerFactory;
 import com.nimbusds.jose.jwk.JWK;
+import com.nimbusds.jose.util.JSONObjectUtils;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
@@ -34,8 +35,8 @@ import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
 import net.jcip.annotations.Immutable;
 
-import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 
@@ -66,7 +67,7 @@ public final class ResolvedEntityStatement extends OpenIDFederationJWT {
          * The name of the optional {@code trust_chain} JWS header parameter for the issuer
          * trust chain.
          */
-        public static final String TRUST_CHAIN_HEADER_PARAM_NAME = "trust_chain";
+        private static final String TRUST_CHAIN_HEADER_PARAM_NAME = "trust_chain";
 
 
         /**
@@ -96,20 +97,13 @@ public final class ResolvedEntityStatement extends OpenIDFederationJWT {
          */
         public TrustChain getIssuerTrustChain() {
 
-                Object value = getSignedJWT().getHeader()
-                        .getCustomParam(TRUST_CHAIN_HEADER_PARAM_NAME);
+                Map<String, Object> jsonObject = getSignedJWT().getHeader().toJSONObject();
 
-                if (!(value instanceof List)) {
+                List<String> chainJWTs;
+                try {
+                        chainJWTs = JSONObjectUtils.getStringList(jsonObject, TRUST_CHAIN_HEADER_PARAM_NAME);
+                } catch (java.text.ParseException e) {
                         return null;
-                }
-
-                List<String> chainJWTs = new LinkedList<>();
-
-                for (Object item: (List<?>)value) {
-                        if (!(item instanceof String)) {
-                                return null;
-                        }
-                        chainJWTs.add((String)item);
                 }
 
                 if (CollectionUtils.isEmpty(chainJWTs)) {
