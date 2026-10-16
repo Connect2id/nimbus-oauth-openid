@@ -37,6 +37,8 @@ import com.nimbusds.openid.federation.sdk.entities.EntityConfiguration;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -232,6 +234,81 @@ class JWTUtilsTest {
                         fail();
                 } catch (com.nimbusds.oauth2.sdk.ParseException e) {
                         assertEquals("Payload of JWS object is not a valid JSON object", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void signWithAdditionalHeaders()
+                throws Exception {
+
+                JWK jwk = new RSAKeyGenerator(2048).keyID("1").generate();
+                JWSAlgorithm alg = JWTUtils.resolveSigningAlgorithm(jwk);
+                JOSEObjectType type = JOSEObjectType.JWT;
+                JWTClaimsSet claimsSet = new JWTClaimsSet.Builder().subject("alice").build();
+
+                Map<String, Object> additionalHeaders = new LinkedHashMap<>();
+                additionalHeaders.put("custom_string", "value");
+                additionalHeaders.put("custom_number", 123L);
+
+                SignedJWT jwt = JWTUtils.sign(jwk, alg, type, additionalHeaders, claimsSet);
+                assertEquals(JWSObject.State.SIGNED, jwt.getState());
+
+                assertEquals(alg, jwt.getHeader().getAlgorithm());
+                assertEquals(type, jwt.getHeader().getType());
+                assertEquals(jwk.getKeyID(), jwt.getHeader().getKeyID());
+                assertEquals("value", jwt.getHeader().getCustomParam("custom_string"));
+                assertEquals(123L, jwt.getHeader().getCustomParam("custom_number"));
+                assertEquals(5, jwt.getHeader().toJSONObject().size());
+
+                assertEquals(claimsSet, JWTUtils.parseSignedJWTClaimsSet(jwt));
+
+                assertTrue(jwt.verify(new RSASSAVerifier(jwk.toRSAKey().toPublicJWK())));
+
+                JWTUtils.verifySignature(jwt, new JWKSet(jwk.toPublicJWK()), Collections.singletonList(alg));
+        }
+
+
+        @Test
+        void signWithAdditionalHeadersNull()
+                throws Exception {
+
+                JWK jwk = new RSAKeyGenerator(2048).keyID("1").generate();
+                JWSAlgorithm alg = JWTUtils.resolveSigningAlgorithm(jwk);
+                JOSEObjectType type = JOSEObjectType.JWT;
+                JWTClaimsSet claimsSet = new JWTClaimsSet.Builder().subject("alice").build();
+
+                SignedJWT jwt = JWTUtils.sign(jwk, alg, type, null, claimsSet);
+                assertEquals(JWSObject.State.SIGNED, jwt.getState());
+
+                assertEquals(alg, jwt.getHeader().getAlgorithm());
+                assertEquals(type, jwt.getHeader().getType());
+                assertEquals(jwk.getKeyID(), jwt.getHeader().getKeyID());
+                assertEquals(3, jwt.getHeader().toJSONObject().size());
+
+                assertEquals(claimsSet, JWTUtils.parseSignedJWTClaimsSet(jwt));
+
+                assertTrue(jwt.verify(new RSASSAVerifier(jwk.toRSAKey().toPublicJWK())));
+        }
+
+
+        @Test
+        void signWithAdditionalHeadersMissingKeyID()
+                throws Exception {
+
+                JWK jwk = new RSAKeyGenerator(2048).generate();
+                JWSAlgorithm alg = JWTUtils.resolveSigningAlgorithm(jwk);
+                JOSEObjectType type = JOSEObjectType.JWT;
+                JWTClaimsSet claimsSet = new JWTClaimsSet.Builder().subject("alice").build();
+
+                Map<String, Object> additionalHeaders = new LinkedHashMap<>();
+                additionalHeaders.put("custom_string", "value");
+
+                try {
+                        JWTUtils.sign(jwk, alg, type, additionalHeaders, claimsSet);
+                        fail();
+                } catch (JOSEException e) {
+                        assertEquals("The signing JWK must include a kid", e.getMessage());
                 }
         }
 

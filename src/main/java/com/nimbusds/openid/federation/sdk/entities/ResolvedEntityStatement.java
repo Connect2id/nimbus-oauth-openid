@@ -22,8 +22,6 @@ import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.JWSHeader;
-import com.nimbusds.jose.crypto.factories.DefaultJWSSignerFactory;
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.util.JSONObjectUtils;
 import com.nimbusds.jwt.SignedJWT;
@@ -35,6 +33,7 @@ import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
 import net.jcip.annotations.Immutable;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -183,33 +182,22 @@ public final class ResolvedEntityStatement extends OpenIDFederationJWT {
                 throws JOSEException {
 
                 try {
-                        if (issuerTrustChain == null) {
-                                return new ResolvedEntityStatement(
-                                        JWTUtils.sign(
-                                                signingJWK,
-                                                jwsAlg,
-                                                JOSE_OBJECT_TYPE,
-                                                claimsSet.toJWTClaimsSet()),
-                                        claimsSet);
+                        Map<String, Object> additionalHeaders = null;
+
+                        if (issuerTrustChain != null) {
+                                additionalHeaders = new LinkedHashMap<>();
+                                additionalHeaders.put(TRUST_CHAIN_HEADER_PARAM_NAME, issuerTrustChain.toSerializedJWTs());
                         }
 
-                        if (signingJWK.getKeyID() == null) {
-                                throw new JOSEException("The signing JWK must include a kid");
-                        }
+                        return new ResolvedEntityStatement(
+                                JWTUtils.sign(
+                                        signingJWK,
+                                        jwsAlg,
+                                        JOSE_OBJECT_TYPE,
+                                        additionalHeaders,
+                                        claimsSet.toJWTClaimsSet()),
+                                claimsSet);
 
-                        JWSHeader header = new JWSHeader.Builder(jwsAlg)
-                                .type(JOSE_OBJECT_TYPE)
-                                .keyID(signingJWK.getKeyID())
-                                .customParam(
-                                        TRUST_CHAIN_HEADER_PARAM_NAME,
-                                        issuerTrustChain.toSerializedJWTs())
-                                .build();
-
-                        SignedJWT jwt = new SignedJWT(header, claimsSet.toJWTClaimsSet());
-                        jwt.sign(new DefaultJWSSignerFactory()
-                                .createJWSSigner(signingJWK, jwsAlg));
-
-                        return new ResolvedEntityStatement(jwt, claimsSet);
                 } catch (ParseException e) {
                         throw new JOSEException(e.getMessage(), e);
                 }

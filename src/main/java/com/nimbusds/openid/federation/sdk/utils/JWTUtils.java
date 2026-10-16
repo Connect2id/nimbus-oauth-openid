@@ -31,6 +31,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 
 import java.security.PublicKey;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 
@@ -108,18 +109,48 @@ public final class JWTUtils {
                                      final JWTClaimsSet claimsSet)
                 throws JOSEException {
 
+                return sign(signingJWK, alg, type, null, claimsSet);
+        }
+
+
+        /**
+         * Signs the specified JWT claims set with optional additional JWS header parameters.
+         *
+         * @param signingJWK        The signing JWK. Must not be {@code null}.
+         * @param alg               The JWS algorithm. Must not be {@code null}.
+         * @param type              The JOSE object type. Must not be {@code null}.
+         * @param additionalHeaders Optional additional custom JWS header parameters, {@code null}
+         *                          if none.
+         * @param claimsSet         The JWT claims set.
+         *
+         * @return The signed JWT.
+         *
+         * @throws JOSEException If signing failed.
+         */
+        public static SignedJWT sign(final JWK signingJWK,
+                                     final JWSAlgorithm alg,
+                                     final JOSEObjectType type,
+                                     final Map<String, Object> additionalHeaders,
+                                     final JWTClaimsSet claimsSet)
+                throws JOSEException {
+
                 if (signingJWK.getKeyID() == null) {
                         throw new JOSEException("The signing JWK must include a kid");
                 }
 
                 JWSSigner jwsSigner = new DefaultJWSSignerFactory().createJWSSigner(signingJWK, alg);
 
-                JWSHeader jwsHeader = new JWSHeader.Builder(alg)
+                JWSHeader.Builder headerBuilder = new JWSHeader.Builder(alg)
                         .type(Objects.requireNonNull(type))
-                        .keyID(signingJWK.getKeyID())
-                        .build();
+                        .keyID(signingJWK.getKeyID());
 
-                SignedJWT jwt = new SignedJWT(jwsHeader, claimsSet);
+                if (additionalHeaders != null) {
+                        for (Map.Entry<String, Object> header: additionalHeaders.entrySet()) {
+                                headerBuilder.customParam(header.getKey(), header.getValue());
+                        }
+                }
+
+                SignedJWT jwt = new SignedJWT(headerBuilder.build(), claimsSet);
                 jwt.sign(jwsSigner);
                 return jwt;
         }
