@@ -110,6 +110,7 @@ public class ResolvedEntityStatementTest {
 
                 assertEquals(ResolvedEntityStatement.JOSE_OBJECT_TYPE, new JOSEObjectType("resolve-response+jwt"));
                 assertEquals(ResolvedEntityStatement.CONTENT_TYPE, new ContentType("application", "resolve-response+jwt"));
+                assertEquals("trust_chain", ResolvedEntityStatement.TRUST_CHAIN_HEADER_PARAM_NAME);
         }
 
 
@@ -127,6 +128,7 @@ public class ResolvedEntityStatementTest {
                 assertEquals(JWSAlgorithm.RS256, jwt.getHeader().getAlgorithm());
                 assertEquals(ResolvedEntityStatement.JOSE_OBJECT_TYPE, jwt.getHeader().getType());
                 assertEquals(RSA_JWK.getKeyID(), jwt.getHeader().getKeyID());
+                assertNull(resolveStatement.getIssuerTrustChain());
                 assertEquals(3, jwt.getHeader().toJSONObject().size());
 
                 assertEquals(claimsSet.toJWTClaimsSet(), jwt.getJWTClaimsSet());
@@ -136,6 +138,7 @@ public class ResolvedEntityStatementTest {
                 resolveStatement = ResolvedEntityStatement.parse(jwt.serialize());
 
                 assertEquals(claimsSet, resolveStatement.getClaimsSet());
+                assertNull(resolveStatement.getIssuerTrustChain());
 
                 assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS));
         }
@@ -157,6 +160,7 @@ public class ResolvedEntityStatementTest {
                 assertEquals(alg, jwt.getHeader().getAlgorithm());
                 assertEquals(ResolvedEntityStatement.JOSE_OBJECT_TYPE, jwt.getHeader().getType());
                 assertEquals(RSA_JWK.getKeyID(), jwt.getHeader().getKeyID());
+                assertNull(resolveStatement.getIssuerTrustChain());
                 assertEquals(3, jwt.getHeader().toJSONObject().size());
 
                 assertEquals(claimsSet.toJWTClaimsSet(), jwt.getJWTClaimsSet());
@@ -166,8 +170,65 @@ public class ResolvedEntityStatementTest {
                 resolveStatement = ResolvedEntityStatement.parse(jwt.serialize());
 
                 assertEquals(claimsSet, resolveStatement.getClaimsSet());
+                assertNull(resolveStatement.getIssuerTrustChain());
 
                 assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET, Collections.singletonList(alg)));
+        }
+
+
+        @Test
+        void lifeCycleWithIssuerTrustChain()
+                throws Exception {
+
+                JWSAlgorithm alg = JWSAlgorithm.PS256;
+
+                ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
+
+                ResolvedEntityStatement resolveStatement = ResolvedEntityStatement.sign(
+                        claimsSet,
+                        TRUST_CHAIN,
+                        RSA_JWK,
+                        alg);
+
+                assertEquals(claimsSet, resolveStatement.getClaimsSet());
+                assertEquals(TRUST_CHAIN, resolveStatement.getIssuerTrustChain());
+
+                SignedJWT jwt = resolveStatement.getSignedJWT();
+                assertEquals(alg, jwt.getHeader().getAlgorithm());
+                assertEquals(ResolvedEntityStatement.JOSE_OBJECT_TYPE, jwt.getHeader().getType());
+                assertEquals(RSA_JWK.getKeyID(), jwt.getHeader().getKeyID());
+                assertEquals(
+                        TRUST_CHAIN.toSerializedJWTs(),
+                        jwt.getHeader().getCustomParam(ResolvedEntityStatement.TRUST_CHAIN_HEADER_PARAM_NAME));
+                assertEquals(4, jwt.getHeader().toJSONObject().size());
+
+                assertEquals(claimsSet.toJWTClaimsSet(), jwt.getJWTClaimsSet());
+
+                assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET, Collections.singletonList(alg)));
+
+                resolveStatement = ResolvedEntityStatement.parse(jwt.serialize());
+
+                assertEquals(claimsSet, resolveStatement.getClaimsSet());
+                assertEquals(TRUST_CHAIN, resolveStatement.getIssuerTrustChain());
+
+                assertEquals(RSA_JWK.computeThumbprint(), resolveStatement.verifySignature(SIMPLE_JWK_SET, Collections.singletonList(alg)));
+        }
+
+
+        @Test
+        void signWithNullIssuerTrustChain()
+                throws Exception {
+
+                ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
+
+                ResolvedEntityStatement resolveStatement = ResolvedEntityStatement.sign(
+                        claimsSet,
+                        null,
+                        RSA_JWK,
+                        JWSAlgorithm.RS256);
+
+                assertNull(resolveStatement.getIssuerTrustChain());
+                assertEquals(3, resolveStatement.getSignedJWT().getHeader().toJSONObject().size());
         }
 
 
@@ -182,6 +243,24 @@ public class ResolvedEntityStatementTest {
 
                 try {
                         ResolvedEntityStatement.sign(claimsSet, keyWithoutID, JWSAlgorithm.RS512);
+                        fail();
+                } catch (JOSEException e) {
+                        assertEquals("The signing JWK must include a kid", e.getMessage());
+                }
+        }
+
+
+        @Test
+        void signWithIssuerTrustChainRequireKeyID() {
+
+                ResolvedEntityStatementClaimsSet claimsSet = new ResolvedEntityStatementClaimsSet(ISS, SUB, IAT, EXP, METADATA, TRUST_CHAIN);
+
+                RSAKey keyWithoutID = new RSAKey.Builder(RSA_JWK)
+                        .keyID(null)
+                        .build();
+
+                try {
+                        ResolvedEntityStatement.sign(claimsSet, TRUST_CHAIN, keyWithoutID, JWSAlgorithm.RS512);
                         fail();
                 } catch (JOSEException e) {
                         assertEquals("The signing JWK must include a kid", e.getMessage());
