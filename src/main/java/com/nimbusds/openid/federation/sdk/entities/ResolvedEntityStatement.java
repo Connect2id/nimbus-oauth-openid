@@ -23,12 +23,19 @@ import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWK;
+import com.nimbusds.jose.util.JSONObjectUtils;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.openid.federation.sdk.common.OpenIDFederationJWT;
+import com.nimbusds.openid.federation.sdk.trust.InvalidTrustChainException;
+import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
 import net.jcip.annotations.Immutable;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 
@@ -56,6 +63,13 @@ public final class ResolvedEntityStatement extends OpenIDFederationJWT {
 
 
         /**
+         * The name of the optional {@code trust_chain} JWS header parameter for the issuer
+         * trust chain.
+         */
+        private static final String TRUST_CHAIN_HEADER_PARAM_NAME = "trust_chain";
+
+
+        /**
          * Creates a new resolved entity statement.
          *
          * @param jwt       The resolved entity statement as signed JWT. Must not be {@code null}.
@@ -75,6 +89,35 @@ public final class ResolvedEntityStatement extends OpenIDFederationJWT {
 
 
         /**
+         * Gets the issuer trust chain. Corresponds to the optional {@code trust_chain} JWS
+         * header parameter.
+         *
+         * @return The issuer trust chain, {@code null} if not specified or parsing failed.
+         */
+        public TrustChain getIssuerTrustChain() {
+
+                Map<String, Object> jsonObject = getSignedJWT().getHeader().toJSONObject();
+
+                List<String> chainJWTs;
+                try {
+                        chainJWTs = JSONObjectUtils.getStringList(jsonObject, TRUST_CHAIN_HEADER_PARAM_NAME);
+                } catch (java.text.ParseException e) {
+                        return null;
+                }
+
+                if (CollectionUtils.isEmpty(chainJWTs)) {
+                        return null;
+                }
+
+                try {
+                        return TrustChain.parseSerialized(chainJWTs);
+                } catch (ParseException | InvalidTrustChainException e) {
+                        return null;
+                }
+        }
+
+
+        /**
          * Signs the specified resolved entity statement claims set.
          *
          * @param claimsSet  The resolved entity statement claims set. Must not be {@code null}.
@@ -89,7 +132,7 @@ public final class ResolvedEntityStatement extends OpenIDFederationJWT {
                                                    final JWK signingJWK)
                 throws JOSEException {
 
-                return sign(claimsSet, signingJWK, JWTUtils.resolveSigningAlgorithm(signingJWK));
+                return sign(claimsSet, null, signingJWK, JWTUtils.resolveSigningAlgorithm(signingJWK));
         }
 
 
@@ -111,14 +154,50 @@ public final class ResolvedEntityStatement extends OpenIDFederationJWT {
                                                    final JWSAlgorithm jwsAlg)
                 throws JOSEException {
 
+                return sign(claimsSet, null, signingJWK, jwsAlg);
+        }
+
+
+        /**
+         * Signs the specified resolved entity statement claims set, optionally including the
+         * issuer trust chain as a {@code trust_chain} JWS header parameter.
+         *
+         * @param claimsSet         The resolved entity statement claims set. Must not be
+         *                          {@code null}.
+         * @param issuerTrustChain  The issuer trust chain to include in the JWS header,
+         *                          {@code null} if not specified.
+         * @param signingJWK        The private signing JWK. Must contain a key ID and not be
+         *                          {@code null}.
+         * @param jwsAlg            The signing algorithm. Must be supported by the JWK and not
+         *                          {@code null}.
+         *
+         * @return The signed resolved entity statement.
+         *
+         * @throws JOSEException If signing failed.
+         */
+        public static ResolvedEntityStatement sign(final ResolvedEntityStatementClaimsSet claimsSet,
+                                                   final TrustChain issuerTrustChain,
+                                                   final JWK signingJWK,
+                                                   final JWSAlgorithm jwsAlg)
+                throws JOSEException {
+
                 try {
+                        Map<String, Object> additionalHeaders = null;
+
+                        if (issuerTrustChain != null) {
+                                additionalHeaders = new LinkedHashMap<>();
+                                additionalHeaders.put(TRUST_CHAIN_HEADER_PARAM_NAME, issuerTrustChain.toSerializedJWTs());
+                        }
+
                         return new ResolvedEntityStatement(
                                 JWTUtils.sign(
                                         signingJWK,
                                         jwsAlg,
                                         JOSE_OBJECT_TYPE,
+                                        additionalHeaders,
                                         claimsSet.toJWTClaimsSet()),
                                 claimsSet);
+
                 } catch (ParseException e) {
                         throw new JOSEException(e.getMessage(), e);
                 }
