@@ -32,26 +32,108 @@ class URIUtilsTest {
 
 
         @Test
-        void getBaseURISame()
-                throws Exception {
+        void rfc9110EquivalentURIs() {
 
-                URI uri = new URI("http://client.example.com:8080/endpoints/openid/connect/cb");
+                // https://www.rfc-editor.org/info/rfc9110/#section-4.2.3
+                //
+                // The three URIs are equivalent:
+                //   http://example.com:80/~smith/home.html
+                //   http://EXAMPLE.com/%7Esmith/home.html
+                //   http://EXAMPLE.com:/%7esmith/home.html
 
-                URI baseURI = URIUtils.getBaseURI(uri);
+                URI u1 = URI.create("http://example.com:80/~smith/home.html");
+                URI u2 = URI.create("http://EXAMPLE.com/%7Esmith/home.html");
+                URI u3 = URI.create("http://EXAMPLE.com:/%7esmith/home.html");
 
-                assertEquals("http://client.example.com:8080/endpoints/openid/connect/cb", baseURI.toString());
+
+                // Not equal as Java URI class
+                assertNotEquals(u1, u2);
+                assertNotEquals(u1, u3);
+
+                // Equal as Java URI class
+                assertEquals(u2, u3);
         }
 
 
         @Test
-        void getBaseURISameEncodedPath()
-                throws Exception {
+        void getBaseURISame() {
 
-                URI uri = new URI("http://client.example.com:8080/endpoints/openid/connect/some%20cb");
+                String uriString = "http://client.example.com:8080/endpoints/openid/connect/cb";
+                URI baseURI = URIUtils.getBaseURI(URI.create(uriString));
+                assertEquals(uriString, baseURI.toString());
+        }
+
+
+        @Test
+        void getBaseURISameEncodedPath() {
+
+                String uriString = "http://client.example.com:8080/endpoints/openid/connect/some%20cb";
+                URI baseURI = URIUtils.getBaseURI(URI.create(uriString));
+                assertEquals(uriString, baseURI.toString());
+        }
+
+
+        @Test
+        void getBaseURIPreservesEncodedReservedPathCharacter() {
+
+                String baseURIString = "https://api.example.com/user/a%3Db";
+                URI uri = URI.create(baseURIString + "?query=value#fragment");
 
                 URI baseURI = URIUtils.getBaseURI(uri);
 
-                assertEquals("http://client.example.com:8080/endpoints/openid/connect/some%20cb", baseURI.toString());
+                assertEquals("https://api.example.com/user/a%3Db", baseURI.toString());
+                assertEquals("/user/a=b", baseURI.getPath());
+                assertEquals("/user/a%3Db", baseURI.getRawPath());
+        }
+
+
+        @Test
+        void getBaseURIDoesNotDoubleEncodePath() {
+
+                String uriString = "http://client.example.com:8080/endpoints/openid/connect/some%20cb";
+                URI uri = URI.create(uriString);
+
+                URI baseURI = URIUtils.getBaseURI(uri);
+
+                assertEquals(uriString, baseURI.toString());
+                assertEquals("/endpoints/openid/connect/some cb", baseURI.getPath());
+                assertEquals("/endpoints/openid/connect/some%20cb", baseURI.getRawPath());
+        }
+
+
+        @Test
+        void getBaseURIDropsUserInfo() {
+
+                String uriString = "https://alice:secret@example.com:8443/path%20to%20cb?query=value";
+                URI uri = URI.create(uriString);
+
+                URI baseURI = URIUtils.getBaseURI(uri);
+
+                assertEquals("https://example.com:8443/path%20to%20cb", baseURI.toString());
+        }
+
+
+        @Test
+        void getBaseURISupportsIPv4Host() {
+
+                String baseURIString = "https://127.0.0.1:8443/path%20to%20cb";
+                URI uri = URI.create(baseURIString + "?query=value");
+
+                URI baseURI = URIUtils.getBaseURI(uri);
+
+                assertEquals(baseURIString, baseURI.toString());
+        }
+
+
+        @Test
+        void getBaseURISupportsIPv6Host() {
+
+                String baseURIString = "https://[::1]:8443/path%20to%20cb";
+                URI uri = URI.create(baseURIString + "?query=value");
+
+                URI baseURI = URIUtils.getBaseURI(uri);
+
+                assertEquals(baseURIString, baseURI.toString());
         }
 
 
