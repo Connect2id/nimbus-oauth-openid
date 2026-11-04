@@ -426,11 +426,79 @@ public class DPoPProtectedResourceRequestVerifierTest {
 
 		JWKThumbprintConfirmation invalidCNF = new JWKThumbprintConfirmation(new ECKeyGenerator(Curve.P_256).generate().computeThumbprint());
 
-		try {
-			verifier.verify(htm, htu, issuer, proof, accessToken, invalidCNF);
-			fail();
-		} catch (AccessTokenValidationException e) {
-			assertEquals("The DPoP proof JWK doesn't match the JWK SHA-256 thumbprint confirmation", e.getMessage());
-		}
-	}
+                try {
+                        verifier.verify(htm, htu, issuer, proof, accessToken, invalidCNF);
+                        fail();
+                } catch (AccessTokenValidationException e) {
+                        assertEquals("The DPoP proof JWK doesn't match the JWK SHA-256 thumbprint confirmation", e.getMessage());
+                }
+        }
+
+
+        @Test
+        public void verify_percentEncodedReservedCharacterInPath()
+                throws Exception {
+
+                String htm = "GET";
+                URI htu = URI.create("https://api.example.com/user/a%3Db");
+
+                DPoPAccessToken accessToken = new DPoPAccessToken("access-token-value");
+
+                DPoPIssuer issuer = new DPoPIssuer("client-123");
+                ECKey ecJWK = new ECKeyGenerator(Curve.P_256).generate();
+                JWKThumbprintConfirmation cnf = new JWKThumbprintConfirmation(ecJWK.computeThumbprint());
+                DPoPProofFactory dPoPProofFactory = new DefaultDPoPProofFactory(
+                        ecJWK,
+                        JWSAlgorithm.ES256
+                );
+
+                DPoPProtectedResourceRequestVerifier verifier = new DPoPProtectedResourceRequestVerifier(
+                        Collections.singleton(JWSAlgorithm.ES256),
+                        2,
+                        10,
+                        null
+                );
+
+                SignedJWT proof = dPoPProofFactory.createDPoPJWT(htm, htu, accessToken);
+
+                assertEquals("https://api.example.com/user/a%3Db", proof.getJWTClaimsSet().getStringClaim("htu"));
+
+                verifier.verify(htm, htu, issuer, proof, accessToken, cnf, (Nonce)null);
+        }
+
+
+        @Test
+        public void verify_percentEncodedReservedCharacterInPath_mustNotMatchDecodedPath()
+                throws Exception {
+
+                String htm = "GET";
+                URI encodedHTU = URI.create("https://api.example.com/user/a%3Db");
+                URI decodedHTU = URI.create("https://api.example.com/user/a=b");
+
+                DPoPAccessToken accessToken = new DPoPAccessToken("access-token-value");
+
+                DPoPIssuer issuer = new DPoPIssuer("client-123");
+                ECKey ecJWK = new ECKeyGenerator(Curve.P_256).generate();
+                JWKThumbprintConfirmation cnf = new JWKThumbprintConfirmation(ecJWK.computeThumbprint());
+                DPoPProofFactory dPoPProofFactory = new DefaultDPoPProofFactory(
+                        ecJWK,
+                        JWSAlgorithm.ES256
+                );
+
+                DPoPProtectedResourceRequestVerifier verifier = new DPoPProtectedResourceRequestVerifier(
+                        Collections.singleton(JWSAlgorithm.ES256),
+                        2,
+                        10,
+                        null
+                );
+
+                SignedJWT proof = dPoPProofFactory.createDPoPJWT(htm, encodedHTU, accessToken);
+
+                try {
+                        verifier.verify(htm, decodedHTU, issuer, proof, accessToken, cnf, (Nonce)null);
+                        fail();
+                } catch (InvalidDPoPProofException e) {
+                        assertEquals("Invalid DPoP proof: JWT htu claim value rejected", e.getMessage());
+                }
+        }
 }

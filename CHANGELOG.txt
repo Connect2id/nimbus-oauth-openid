@@ -2733,3 +2733,7 @@ version 11.38.2 (2026-07-21)
     * Updates to BouncyCastle 1.85
     * Updates to org.cryptomator:siv-mode:1.6.1
     * Updates to commons-codec:commons-codec:1.22.0
+
+version 11.38.3 (2026-11-04)
+    * URIUtils.getBaseURI must preserve the path component without modification
+      (iss #YVIF).

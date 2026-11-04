@@ -18,40 +18,129 @@
 package com.nimbusds.oauth2.sdk.util;
 
 
+import org.junit.Test;
+
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 
-import junit.framework.TestCase;
+import static junit.framework.TestCase.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 
 
-public class URIUtilsTest extends TestCase {
+public class URIUtilsTest {
 
 
-	public void testGetBaseURISame()
-		throws URISyntaxException {
+        @Test
+        public void rfc9110EquivalentURIs() {
 
-		URI uri = new URI("http://client.example.com:8080/endpoints/openid/connect/cb");
+                // https://www.rfc-editor.org/info/rfc9110/#section-4.2.3
+                //
+                // The three URIs are equivalent:
+                //   http://example.com:80/~smith/home.html
+                //   http://EXAMPLE.com/%7Esmith/home.html
+                //   http://EXAMPLE.com:/%7esmith/home.html
+
+                URI u1 = URI.create("http://example.com:80/~smith/home.html");
+                URI u2 = URI.create("http://EXAMPLE.com/%7Esmith/home.html");
+                URI u3 = URI.create("http://EXAMPLE.com:/%7esmith/home.html");
+
+
+                // Not equal as Java URI class
+                assertNotEquals(u1, u2);
+                assertNotEquals(u1, u3);
+
+                // Equal as Java URI class
+                assertEquals(u2, u3);
+        }
+
+
+        @Test
+        public void getBaseURISame() {
+
+                String uriString = "http://client.example.com:8080/endpoints/openid/connect/cb";
+                URI baseURI = URIUtils.getBaseURI(URI.create(uriString));
+                assertEquals(uriString, baseURI.toString());
+        }
+
+
+        @Test
+        public void getBaseURISameEncodedPath() {
+
+                String uriString = "http://client.example.com:8080/endpoints/openid/connect/some%20cb";
+                URI baseURI = URIUtils.getBaseURI(URI.create(uriString));
+                assertEquals(uriString, baseURI.toString());
+        }
+
+
+        @Test
+        public void getBaseURIPreservesEncodedReservedPathCharacter() {
+
+                String baseURIString = "https://api.example.com/user/a%3Db";
+                URI uri = URI.create(baseURIString + "?query=value#fragment");
 
 		URI baseURI = URIUtils.getBaseURI(uri);
 
-		assertEquals("http://client.example.com:8080/endpoints/openid/connect/cb", baseURI.toString());
-	}
+                assertEquals("https://api.example.com/user/a%3Db", baseURI.toString());
+                assertEquals("/user/a=b", baseURI.getPath());
+                assertEquals("/user/a%3Db", baseURI.getRawPath());
+        }
 
 
-	public void testGetBaseURISame_encodedPath()
-		throws URISyntaxException {
+        @Test
+        public void getBaseURIDoesNotDoubleEncodePath() {
 
-		URI uri = new URI("http://client.example.com:8080/endpoints/openid/connect/some%20cb");
+                String uriString = "http://client.example.com:8080/endpoints/openid/connect/some%20cb";
+                URI uri = URI.create(uriString);
 
-		URI baseURI = URIUtils.getBaseURI(uri);
+                URI baseURI = URIUtils.getBaseURI(uri);
 
-		assertEquals("http://client.example.com:8080/endpoints/openid/connect/some%20cb", baseURI.toString());
-	}
+                assertEquals(uriString, baseURI.toString());
+                assertEquals("/endpoints/openid/connect/some cb", baseURI.getPath());
+                assertEquals("/endpoints/openid/connect/some%20cb", baseURI.getRawPath());
+        }
 
 
+        @Test
+        public void getBaseURIDropsUserInfo() {
+
+                String uriString = "https://alice:secret@example.com:8443/path%20to%20cb?query=value";
+                URI uri = URI.create(uriString);
+
+                URI baseURI = URIUtils.getBaseURI(uri);
+
+                assertEquals("https://example.com:8443/path%20to%20cb", baseURI.toString());
+        }
+
+
+        @Test
+        public void getBaseURISupportsIPv4Host() {
+
+                String baseURIString = "https://127.0.0.1:8443/path%20to%20cb";
+                URI uri = URI.create(baseURIString + "?query=value");
+
+                URI baseURI = URIUtils.getBaseURI(uri);
+
+                assertEquals(baseURIString, baseURI.toString());
+        }
+
+
+        @Test
+        public void getBaseURISupportsIPv6Host() {
+
+                String baseURIString = "https://[::1]:8443/path%20to%20cb";
+                URI uri = URI.create(baseURIString + "?query=value");
+
+                URI baseURI = URIUtils.getBaseURI(uri);
+
+                assertEquals(baseURIString, baseURI.toString());
+        }
+
+
+        @Test
 	public void testGetBaseURITrim()
 		throws URISyntaxException {
 
@@ -63,6 +152,7 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
+        @Test
 	public void testRemoveTrailingSlash() {
 
 		URI uri = URI.create("https://example.com/");
@@ -71,6 +161,7 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
+        @Test
 	public void testRemoveTrailingSlash_notFound() {
 
 		URI uri = URI.create("https://example.com");
@@ -79,6 +170,7 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
+        @Test
 	public void testStripQueryString() {
 
 		// Null safe
@@ -92,6 +184,7 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
+        @Test
 	public void testPrependSlashIfMissing() {
 
 		assertNull(URIUtils.prependLeadingSlashIfMissing(null));
@@ -108,6 +201,7 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
+        @Test
 	public void testStringLeadingSlashIfPresent() {
 
 		assertNull(URIUtils.stripLeadingSlashIfPresent(null));
@@ -134,6 +228,7 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
+        @Test
 	public void testJoinPathComponents() {
 
 		assertNull(URIUtils.joinPathComponents(null, null));
@@ -160,6 +255,7 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
+        @Test
 	public void testPrependPath() {
 
 		assertNull(URIUtils.prependPath(null, "/"));
@@ -222,6 +318,7 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
+        @Test
 	public void testEnsureSchemeIsHTTPS() {
 
 		URIUtils.ensureSchemeIsHTTPS(null);
@@ -253,6 +350,7 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
+        @Test
 	public void testEnsureSchemeIsHTTPSorHTTP() {
 
 		URIUtils.ensureSchemeIsHTTPSorHTTP(null);
@@ -279,6 +377,7 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
+        @Test
 	public void testEnsureSchemeIsNotProhibited() {
 
 		URIUtils.ensureSchemeIsNotProhibited(null, null);
@@ -298,6 +397,7 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
+        @Test
 	public void testEnsureQueryIsNotProhibited() {
 
 		URIUtils.ensureQueryIsNotProhibited(null, null);
@@ -317,6 +417,7 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
+        @Test
 	public void testToStringList() {
 
 		assertNull(URIUtils.toStringList(null));
@@ -372,6 +473,7 @@ public class URIUtilsTest extends TestCase {
 	}
 
 
+        @Test
 	public void testIsLocalhost() {
 
 		assertFalse(URIUtils.isLocalHost(URI.create("https:///path")));

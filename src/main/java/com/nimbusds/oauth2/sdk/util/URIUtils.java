@@ -29,28 +29,59 @@ import java.util.*;
 public final class URIUtils {
 
 
-	/**
-	 * Gets the base part (schema, host, port and path) of the specified
-	 * URI.
-	 *
-	 * @param uri The URI. May be {@code null}.
-	 *
-	 * @return The base part of the URI, {@code null} if the original URI
-	 *         is {@code null} or doesn't specify a protocol.
-	 */
-	public static URI getBaseURI(final URI uri) {
+        /**
+         * Gets the base part of the specified URI, consisting of its scheme,
+         * authority without user information, and path. Removes the query and
+         * fragment, preserving the encoding of the retained components.
+         *
+         * @param uri The URI. May be {@code null}.
+         *
+         * @return The base URI, or {@code null} if the input is {@code null},
+         *         is opaque, or the resulting URI cannot be constructed.
+         */
+        public static URI getBaseURI(final URI uri) {
 
-		if (uri == null)
-			return null;
+                if (uri == null || uri.getScheme() == null || uri.isOpaque()) {
 
-		try {
-			return new URI(uri.getScheme(), null, uri.getHost(), uri.getPort(), uri.getPath(), null, null);
+                        // URIs without scheme:
+                        // docs/index.html
+                        // ../images/logo.png
+                        // /oauth2/authorize
+                        // //example.com/docs
+                        // ?page=2
+                        // #section-3
 
-		} catch (URISyntaxException e) {
+                        // Opaque URIs:
+                        // mailto:alice@example.com
+                        // urn:isbn:9780141036144
+                        // tel:+35921234567
+                        return null;
+                }
 
-			return null;
-		}
-	}
+                StringBuilder sb = new StringBuilder();
+                sb.append(uri.getScheme()).append(':');
+
+                if (uri.getRawAuthority() != null) {
+                        sb.append("//");
+
+                        String rawAuthority = uri.getRawAuthority();
+                        int atIndex = rawAuthority.lastIndexOf('@');
+                        if (atIndex >= 0) {
+                                rawAuthority = rawAuthority.substring(atIndex + 1);
+                        }
+                        sb.append(rawAuthority);
+                }
+
+                if (uri.getRawPath() != null) {
+                        sb.append(uri.getRawPath());
+                }
+
+                try {
+                        return new URI(sb.toString());
+                } catch (URISyntaxException e) {
+                        return null;
+                }
+        }
 
 
 	/**
