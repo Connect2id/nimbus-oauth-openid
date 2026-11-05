@@ -37,6 +37,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.oauth2.sdk.util.JWTUtils;
 import com.nimbusds.openid.connect.sdk.claims.LogoutTokenClaimsSet;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
@@ -47,15 +48,16 @@ import java.net.URL;
 
 /**
  * Validator of logout tokens issued by an OpenID Provider (OP).
+ *
  * <p>Supports processing of logout tokens with the following protection:
  * <ul>
- *     <li>Logout tokens signed (JWS) with the OP's RSA or EC key, require the
- *         OP public JWK set (provided by value or URL) to verify them.
- *     <li>Logout tokens authenticated with a JWS HMAC, require the client's
- *         secret to verify them.
+ *     <li>Logout tokens signed (JWS) with the OP's RSA or EC key, require the OP public JWK set
+ *         (provided by value or URL) to verify them.
+ *     <li>Logout tokens authenticated with a JWS HMAC, require the client's secret to verify them.
  * </ul>
- * <p>The logout types may be {@linkplain #TYPE explicitly typed} with
- * {@code logout+jwt}.
+ *
+ * <p>The logout types may be {@linkplain #TYPE explicitly typed} with {@code logout+jwt}.
+ *
  * <p>Related specifications:
  * <ul>
  *     <li>OpenID Connect Back-Channel Logout 1.0
@@ -100,8 +102,8 @@ public class LogoutTokenValidator extends AbstractJWTValidator {
 
         /**
          * Creates a new validator for RSA or EC signed logout tokens where the OpenID Provider's
-         * JWK set is specified by URL. Explicit typing of the logout tokens is not required but wil
-         * be checked if present.
+         * JWK set is specified by URL. Explicit typing of the logout tokens is not required but
+         * will be checked if present.
          *
          * @param expectedIssuer The expected logout token issuer (OpenID Provider). Must not be
          *                       {@code null}.
@@ -121,8 +123,8 @@ public class LogoutTokenValidator extends AbstractJWTValidator {
         /**
          * Creates a new validator for RSA or EC signed logout tokens where the OpenID Provider's
          * JWK set is specified by URL. Permits setting of a specific resource retriever (HTTP
-         * client) for the JWK set. Explicit typing of the logout tokens is not required but wil be
-         * checked if present.
+         * client) for the JWK set. Explicit typing of the logout tokens is not required but will
+         * be checked if present.
          *
          * @param expectedIssuer    The expected logout token issuer (OpenID Provider). Must not be
          *                          {@code null}.
@@ -280,12 +282,19 @@ public class LogoutTokenValidator extends AbstractJWTValidator {
                         throw new BadJWTException("Verification of signed JWTs not configured");
                 }
 
+                JWTUtils.ensureContentTypeForNestedJWT(logoutToken);
+
                 ConfigurableJWTProcessor<?> jwtProcessor = new DefaultJWTProcessor<>();
                 jwtProcessor.setJWETypeVerifier(new TypeVerifier(requireTypedTokens));
                 jwtProcessor.setJWSKeySelector(getJWSKeySelector());
                 jwtProcessor.setJWEKeySelector(getJWEKeySelector());
                 jwtProcessor.setJWTClaimsSetVerifier(new LogoutTokenClaimsVerifier(getExpectedIssuer(), getClientID()));
                 JWTClaimsSet jwtClaimsSet = jwtProcessor.process(logoutToken, null);
+
+                if (logoutToken.getPayload() == null || logoutToken.getPayload().toSignedJWT() == null) {
+                        // Redundant / unreachable / defensive
+                        throw new BadJWTException("Encrypted logout token must contain a nested signed JWT");
+                }
 
                 return toLogoutTokenClaimsSet(jwtClaimsSet);
         }

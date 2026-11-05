@@ -28,10 +28,7 @@ import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
 import com.nimbusds.jose.proc.*;
 import com.nimbusds.jose.util.Base64URL;
 import com.nimbusds.jose.util.ByteUtils;
-import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.jwt.JWTParser;
-import com.nimbusds.jwt.PlainJWT;
-import com.nimbusds.jwt.SignedJWT;
+import com.nimbusds.jwt.*;
 import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod;
 import com.nimbusds.oauth2.sdk.auth.Secret;
@@ -647,6 +644,140 @@ public class IDTokenValidatorTest {
                 assertTrue(idTokenClaimsSet.getAudience().contains(new Audience("123")));
                 assertNotNull(idTokenClaimsSet.getExpirationTime());
                 assertNotNull(idTokenClaimsSet.getIssueTime());
+        }
+
+
+        @Test
+        public void testRejectNestedWithoutCtyJWT()
+                throws Exception {
+
+                KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
+                gen.initialize(2048);
+
+                // Generate OP key
+                KeyPair keyPair = gen.generateKeyPair();
+                RSAKey opJWK = new RSAKey.Builder((RSAPublicKey)keyPair.getPublic())
+                        .privateKey((RSAPrivateKey)keyPair.getPrivate())
+                        .keyID("s1")
+                        .keyUse(KeyUse.SIGNATURE)
+                        .build();
+                final JWKSet opJWKSet = new JWKSet(opJWK);
+
+                // Generate RP key
+                keyPair = gen.generateKeyPair();
+                RSAKey rpJWK = new RSAKey.Builder((RSAPublicKey)keyPair.getPublic())
+                        .privateKey((RSAPrivateKey)keyPair.getPrivate())
+                        .keyID("e1")
+                        .keyUse(KeyUse.ENCRYPTION)
+                        .build();
+                final JWKSet rpJWKSet = new JWKSet(rpJWK);
+
+                Issuer iss = new Issuer("https://c2id.com");
+                ClientID clientID = new ClientID("123");
+                Date now = new Date();
+
+                JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+                        .issuer(iss.getValue())
+                        .subject("alice")
+                        .audience(clientID.getValue())
+                        .expirationTime(new Date(now.getTime() + 10*60*1000L))
+                        .issueTime(now)
+                        .build();
+
+                SignedJWT idToken = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256).keyID("s1").build(), claimsSet);
+                idToken.sign(new RSASSASigner(opJWK));
+
+                for (String cty: Arrays.asList("abc", "id_token", "", null)) {
+                        JWEObject jweObject = new JWEObject(
+                                new JWEHeader.Builder(JWEAlgorithm.RSA1_5, EncryptionMethod.A128CBC_HS256)
+                                        .keyID("e1")
+                                        .contentType(cty) // cty header
+                                        .build(),
+                                new Payload(idToken));
+                        jweObject.encrypt(new RSAEncrypter(rpJWK));
+
+                        String idTokenString = jweObject.serialize();
+
+                        IDTokenValidator verifier = new IDTokenValidator(iss, clientID,
+                                                                         new JWSVerificationKeySelector(
+                                                                                 JWSAlgorithm.RS256,
+                                                                                 new ImmutableJWKSet(opJWKSet)),
+                                                                         new JWEDecryptionKeySelector(
+                                                                                 JWEAlgorithm.RSA1_5,
+                                                                                 EncryptionMethod.A128CBC_HS256,
+                                                                                 new ImmutableJWKSet(rpJWKSet)));
+
+                        try {
+                                verifier.validate(JWTParser.parse(idTokenString), null);
+                                fail();
+                        } catch (BadJWTException e) {
+                                assertEquals("The JWE cty (content type) header of a nested encrypted JWT must be JWT", e.getMessage());
+                        }
+                }
+        }
+
+
+        @Test
+        public void testRejectEncryptedClaimsSetWithoutNestedSignedJWT()
+                throws Exception {
+
+                KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
+                gen.initialize(2048);
+
+                // Generate OP signing key, which must not be bypassed
+                KeyPair keyPair = gen.generateKeyPair();
+                RSAKey opJWK = new RSAKey.Builder((RSAPublicKey)keyPair.getPublic())
+                        .privateKey((RSAPrivateKey)keyPair.getPrivate())
+                        .keyID("s1")
+                        .keyUse(KeyUse.SIGNATURE)
+                        .build();
+                final JWKSet opJWKSet = new JWKSet(opJWK);
+
+                // Generate RP encryption key
+                keyPair = gen.generateKeyPair();
+                RSAKey rpJWK = new RSAKey.Builder((RSAPublicKey)keyPair.getPublic())
+                        .privateKey((RSAPrivateKey)keyPair.getPrivate())
+                        .keyID("e1")
+                        .keyUse(KeyUse.ENCRYPTION)
+                        .build();
+                final JWKSet rpJWKSet = new JWKSet(rpJWK);
+
+                Issuer iss = new Issuer("https://c2id.com");
+                ClientID clientID = new ClientID("123");
+                Date now = new Date();
+
+                JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
+                        .issuer(iss.getValue())
+                        .subject("mallory")
+                        .audience(clientID.getValue())
+                        .expirationTime(new Date(now.getTime() + 10*60*1000L))
+                        .issueTime(now)
+                        .build();
+
+                EncryptedJWT idToken = new EncryptedJWT(
+                        new JWEHeader.Builder(JWEAlgorithm.RSA1_5, EncryptionMethod.A128CBC_HS256)
+                                .keyID("e1")
+                                .contentType("JWT")
+                                .build(),
+                        claimsSet);
+
+                idToken.encrypt(new RSAEncrypter(rpJWK));
+
+                IDTokenValidator verifier = new IDTokenValidator(iss, clientID,
+                                                                 new JWSVerificationKeySelector(
+                                                                         JWSAlgorithm.RS256,
+                                                                         new ImmutableJWKSet(opJWKSet)),
+                                                                 new JWEDecryptionKeySelector(
+                                                                         JWEAlgorithm.RSA1_5,
+                                                                         EncryptionMethod.A128CBC_HS256,
+                                                                         new ImmutableJWKSet(rpJWKSet)));
+
+                try {
+                        verifier.validate(idToken, null);
+                        fail();
+                } catch (BadJWTException e) {
+                        assertEquals("The payload is not a nested signed JWT", e.getMessage());
+                }
         }
 
 

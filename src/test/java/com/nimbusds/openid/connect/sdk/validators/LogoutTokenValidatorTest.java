@@ -32,10 +32,7 @@ import com.nimbusds.jose.proc.BadJWSException;
 import com.nimbusds.jose.proc.JWEDecryptionKeySelector;
 import com.nimbusds.jose.proc.JWSVerificationKeySelector;
 import com.nimbusds.jose.util.ByteUtils;
-import com.nimbusds.jwt.JWT;
-import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.jwt.PlainJWT;
-import com.nimbusds.jwt.SignedJWT;
+import com.nimbusds.jwt.*;
 import com.nimbusds.jwt.proc.BadJWTException;
 import com.nimbusds.jwt.util.DateUtils;
 import com.nimbusds.oauth2.sdk.auth.Secret;
@@ -408,6 +405,83 @@ class LogoutTokenValidatorTest {
                         assertNotNull(validatedClaims.getIssueTime());
                         assertEquals(JWTID, validatedClaims.getJWTID());
                         assertNull(validatedClaims.getSessionID());
+                }
+        }
+
+
+        @Test
+        public void testRejectSignedThenEncryptedWithoutCtyJWT()
+                throws Exception {
+
+                LogoutTokenValidator validator = new LogoutTokenValidator(
+                        ISSUER, CLIENT_ID, false,
+                        new JWSVerificationKeySelector(JWSAlgorithm.RS256, new ImmutableJWKSet(new JWKSet(RSA_SIGN_JWK.toPublicJWK()))),
+                        new JWEDecryptionKeySelector(JWEAlgorithm.RSA_OAEP_256, EncryptionMethod.A128GCM, new ImmutableJWKSet(new JWKSet(RSA_ENCRYPT_JWK)))
+                );
+
+                JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
+                        ISSUER,
+                        SUBJECT,
+                        new Audience(CLIENT_ID).toSingleAudienceList(),
+                        IAT,
+                        EXP,
+                        JWTID,
+                        null)
+                        .toJWTClaimsSet();
+
+                for (String cty: Arrays.asList("abc", "logout+jwt", null)) {
+
+                        EncryptedJWT logoutToken = new EncryptedJWT(
+                                new JWEHeader.Builder(JWEAlgorithm.RSA_OAEP_256, EncryptionMethod.A128GCM)
+                                        .contentType(cty)
+                                        .build(),
+                                claimsSet);
+
+                        logoutToken.encrypt(new RSAEncrypter(RSA_ENCRYPT_JWK));
+
+                        try {
+                                validator.validate(logoutToken);
+                                fail();
+                        } catch (BadJWTException e) {
+                                assertEquals("The JWE cty (content type) header of a nested encrypted JWT must be JWT", e.getMessage());
+                        }
+                }
+        }
+
+
+        @Test
+        public void testRejectEncryptedClaimsSetWithoutNestedSignedJWT()
+                throws Exception {
+
+                JWTClaimsSet claimsSet = new LogoutTokenClaimsSet(
+                        ISSUER,
+                        SUBJECT,
+                        new Audience(CLIENT_ID).toSingleAudienceList(),
+                        IAT,
+                        EXP,
+                        JWTID,
+                        null)
+                        .toJWTClaimsSet();
+
+                EncryptedJWT logoutToken = new EncryptedJWT(
+                        new JWEHeader.Builder(JWEAlgorithm.RSA_OAEP_256, EncryptionMethod.A128GCM)
+                                .contentType("JWT")
+                                .build(),
+                        claimsSet);
+
+                logoutToken.encrypt(new RSAEncrypter(RSA_ENCRYPT_JWK));
+
+                LogoutTokenValidator validator = new LogoutTokenValidator(
+                        ISSUER, CLIENT_ID, false,
+                        new JWSVerificationKeySelector(JWSAlgorithm.RS256, new ImmutableJWKSet(new JWKSet(RSA_SIGN_JWK.toPublicJWK()))),
+                        new JWEDecryptionKeySelector(JWEAlgorithm.RSA_OAEP_256, EncryptionMethod.A128GCM, new ImmutableJWKSet(new JWKSet(RSA_ENCRYPT_JWK)))
+                );
+
+                try {
+                        validator.validate(logoutToken);
+                        fail();
+                } catch (BadJWTException e) {
+                        assertEquals("The payload is not a nested signed JWT", e.getMessage());
                 }
         }
 
