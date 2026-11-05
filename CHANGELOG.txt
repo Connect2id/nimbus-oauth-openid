@@ -2734,6 +2734,19 @@ version 11.38.2 (2026-07-21)
     * Updates to org.cryptomator:siv-mode:1.6.1
     * Updates to commons-codec:commons-codec:1.22.0
 
+version 11.39 (2026-11-05)
+    * Adds JWTUtils class with static JWTUtils.ensureContentTypeForNestedJWT
+      method.
+    * The IDTokenValidator must reject encrypted ID tokens that don't include a
+      JWE "cty" (content type) header set to "JWT". This prevents
+      encrypted-only ID tokens from bypassing the JWS validation (iss #5PWT).
+    * The LogoutTokenValidator must reject logout tokens that don't include a
+      JWE "cty" (content type) header set to "JWT". This prevents
+      encrypted-only logout tokens from bypassing the JWS validation
+      (iss #5PWT).
+    * URIUtils.getBaseURI must preserve the path component without modification
+      (iss #YVIF).
+
 version 12.0 (unreleased)
     * Bumps compile source and target from Java 7 to Java 8.
     * Breaking change: Rewrites the OpenID Federation 1.0 implementation for
