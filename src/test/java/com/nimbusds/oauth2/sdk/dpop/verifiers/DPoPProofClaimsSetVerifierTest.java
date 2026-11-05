@@ -653,6 +653,70 @@ public class DPoPProofClaimsSetVerifierTest {
 	}
 
 
+        private static JWTClaimsSet claimsSetWithHTU(final String method, final String htu) {
+
+
+                return new JWTClaimsSet.Builder()
+
+                        .claim("htm", method)
+
+                        .claim("htu", htu)
+
+                        .issueTime(new Date())
+
+                        .jwtID(new JWTID(12).getValue())
+
+                        .build();
+
+        }
+
+
+
+        @Test
+        public void htu_variousPathsAccepted()
+                throws Exception {
+
+                String method = "GET";
+
+                for (String path: Arrays.asList(
+                        "/user/a%3Db",
+                        "/user/a=b",
+
+                        "/user/B%24_C_123",
+                        "/user/some%20path",
+                        "/user/a%2Fb",
+                        "/user/B$_C_123")) {
+
+                        URI htu = URI.create("https://api.example.com" + path);
+
+                        new DPoPProofClaimsSetVerifier(htu, method, null, MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+                                .verify(claimsSetWithHTU(method, htu.toString()), new DPoPProofContext(ISSUER));
+
+                        // Deprecated constructor
+                        new DPoPProofClaimsSetVerifier(htu, method, null, MAX_CLOCK_SKEW_SECONDS, false, null)
+                                .verify(claimsSetWithHTU(method, htu.toString()), new DPoPProofContext(ISSUER));
+
+                }
+        }
+
+
+        @Test
+        public void htu_decodedPathNotAccepted() {
+
+                String method = "GET";
+                URI endpoint = URI.create("https://api.example.com/user/B%24_C_123");
+                JWTClaimsSet claimsSet = claimsSetWithHTU(method, "https://api.example.com/user/B$_C_123");
+
+                try {
+                        new DPoPProofClaimsSetVerifier(endpoint, method, null, MAX_CLOCK_SKEW_SECONDS, MAX_AGE_SECONDS, false, null)
+                                .verify(claimsSet, new DPoPProofContext(ISSUER));
+                        fail();
+                } catch (BadJWTException ex) {
+                        assertEquals("JWT htu claim value rejected", ex.getMessage());
+                }
+        }
+
+
         @Test
         public void test_nonceMissing() {
 
