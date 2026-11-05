@@ -18,13 +18,6 @@
 package com.nimbusds.openid.connect.sdk.validators;
 
 
-import java.io.IOException;
-import java.net.MalformedURLException;
-import java.net.URL;
-import java.util.Collections;
-
-import net.jcip.annotations.ThreadSafe;
-
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
@@ -40,10 +33,17 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.oauth2.sdk.util.JWTUtils;
 import com.nimbusds.openid.connect.sdk.Nonce;
 import com.nimbusds.openid.connect.sdk.claims.IDTokenClaimsSet;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
+import net.jcip.annotations.ThreadSafe;
+
+import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.util.Collections;
 
 
 /**
@@ -312,7 +312,7 @@ public class IDTokenValidator extends AbstractJWTValidator implements ClockSkewA
 			throw new BadJWTException("Verification of signed JWTs not configured");
 		}
 
-		ConfigurableJWTProcessor<?> jwtProcessor = new DefaultJWTProcessor();
+		ConfigurableJWTProcessor<?> jwtProcessor = new DefaultJWTProcessor<>();
 		if (getExpectedJWTType() != null) {
 			jwtProcessor.setJWSTypeVerifier(new DefaultJOSEObjectTypeVerifier(Collections.singleton(getExpectedJWTType())));
 		}
@@ -345,14 +345,21 @@ public class IDTokenValidator extends AbstractJWTValidator implements ClockSkewA
 			throw new BadJWTException("Verification of signed JWTs not configured");
 		}
 
-		ConfigurableJWTProcessor<?> jwtProcessor = new DefaultJWTProcessor();
-		jwtProcessor.setJWSKeySelector(getJWSKeySelector());
-		jwtProcessor.setJWEKeySelector(getJWEKeySelector());
-		jwtProcessor.setJWTClaimsSetVerifier(new IDTokenClaimsVerifier(getExpectedIssuer(), getClientID(), expectedNonce, getMaxClockSkew()));
+                JWTUtils.ensureContentTypeForNestedJWT(idToken);
 
-		JWTClaimsSet jwtClaimsSet = jwtProcessor.process(idToken, null);
+                ConfigurableJWTProcessor<?> jwtProcessor = new DefaultJWTProcessor<>();
+                jwtProcessor.setJWSKeySelector(getJWSKeySelector());
+                jwtProcessor.setJWEKeySelector(getJWEKeySelector());
+                jwtProcessor.setJWTClaimsSetVerifier(new IDTokenClaimsVerifier(getExpectedIssuer(), getClientID(), expectedNonce, getMaxClockSkew()));
 
-		return toIDTokenClaimsSet(jwtClaimsSet);
+                JWTClaimsSet jwtClaimsSet = jwtProcessor.process(idToken, null);
+
+                if (idToken.getPayload() == null || idToken.getPayload().toSignedJWT() == null) {
+                        // Redundant / unreachable / defensive
+                        throw new BadJWTException("Encrypted ID token must contain a nested signed JWT");
+                }
+
+                return toIDTokenClaimsSet(jwtClaimsSet);
 	}
 
 

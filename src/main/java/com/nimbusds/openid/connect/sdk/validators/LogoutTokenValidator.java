@@ -18,10 +18,6 @@
 package com.nimbusds.openid.connect.sdk.validators;
 
 
-import java.net.URL;
-
-import net.jcip.annotations.ThreadSafe;
-
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -41,9 +37,13 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.oauth2.sdk.util.JWTUtils;
 import com.nimbusds.openid.connect.sdk.claims.LogoutTokenClaimsSet;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
+import net.jcip.annotations.ThreadSafe;
+
+import java.net.URL;
 
 
 /**
@@ -305,14 +305,21 @@ public class LogoutTokenValidator extends AbstractJWTValidator {
 			throw new BadJWTException("Verification of signed JWTs not configured");
 		}
 
-		ConfigurableJWTProcessor<?> jwtProcessor = new DefaultJWTProcessor<>();
-		jwtProcessor.setJWETypeVerifier(new TypeVerifier(requireTypedTokens));
-		jwtProcessor.setJWSKeySelector(getJWSKeySelector());
-		jwtProcessor.setJWEKeySelector(getJWEKeySelector());
-		jwtProcessor.setJWTClaimsSetVerifier(new LogoutTokenClaimsVerifier(getExpectedIssuer(), getClientID()));
-		JWTClaimsSet jwtClaimsSet = jwtProcessor.process(logoutToken, null);
+                JWTUtils.ensureContentTypeForNestedJWT(logoutToken);
 
-		return toLogoutTokenClaimsSet(jwtClaimsSet);
+                ConfigurableJWTProcessor<?> jwtProcessor = new DefaultJWTProcessor<>();
+                jwtProcessor.setJWETypeVerifier(new TypeVerifier(requireTypedTokens));
+                jwtProcessor.setJWSKeySelector(getJWSKeySelector());
+                jwtProcessor.setJWEKeySelector(getJWEKeySelector());
+                jwtProcessor.setJWTClaimsSetVerifier(new LogoutTokenClaimsVerifier(getExpectedIssuer(), getClientID()));
+                JWTClaimsSet jwtClaimsSet = jwtProcessor.process(logoutToken, null);
+
+                if (logoutToken.getPayload() == null || logoutToken.getPayload().toSignedJWT() == null) {
+                        // Redundant / unreachable / defensive
+                        throw new BadJWTException("Encrypted logout token must contain a nested signed JWT");
+                }
+
+                return toLogoutTokenClaimsSet(jwtClaimsSet);
 	}
 
 
