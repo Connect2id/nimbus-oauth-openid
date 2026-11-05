@@ -149,6 +149,23 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
 
 
         private static JWTClaimsSet composeExactMatchClaims(final URI uri, final String method) {
+
+                // RFC 9110, §9.1: "The method token is case-sensitive because it might be used as
+                // a gateway to object-based systems with case-sensitive method names. By
+                // convention, standardized methods are defined in all-uppercase US-ASCII letters."
+                // So get and GET are two different methods, and only GET is the standard one.
+
+                // RFC 9449 - htu handling and encoding:
+                //
+                // https://www.rfc-editor.org/rfc/rfc9449.html#section-4.2-4.6
+                //  htu:
+                //    The HTTP target URI (Section 7.1 of [RFC9110]) of the request to which the
+                //    JWT is attached, without query and fragment parts.
+                //
+                // https://www.rfc-editor.org/rfc/rfc9449.html#section-4.3-2.9
+                // The htu claim matches the HTTP URI value for the HTTP request in which the JWT
+                // was received, ignoring any query and fragment parts.
+
                 JWTClaimsSet.Builder b = new JWTClaimsSet.Builder()
                         .claim("htm", method)
                         .claim("htu", URIUtils.getBaseURI(uri).toString());
