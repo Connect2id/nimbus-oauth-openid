@@ -92,7 +92,7 @@ public class DPoPProtectedResourceRequestVerifier extends DPoPCommonVerifier {
          * Verifies the specified DPoP proof and its access token and JWK SHA-256 thumbprint
          * bindings.
          *
-         * @param method      The HTTP request method (case-insensitive). Must not be {@code null}.
+         * @param method      The HTTP request method (case-sensitive). Must not be {@code null}.
          * @param uri         The HTTP URI. Any query or fragment component will be stripped from it
          *                    before DPoP validation. Must not be {@code null}.
          * @param issuer      Unique identifier for the DPoP proof issuer, such as its client ID.
@@ -129,7 +129,7 @@ public class DPoPProtectedResourceRequestVerifier extends DPoPCommonVerifier {
          * Verifies the specified DPoP proof and its access token and JWK SHA-256 thumbprint
          * bindings.
          *
-         * @param method      The HTTP request method (case-insensitive). Must not be {@code null}.
+         * @param method      The HTTP request method (case-sensitive). Must not be {@code null}.
          * @param uri         The HTTP URI. Any query or fragment component will be stripped from it
          *                    before DPoP validation. Must not be {@code null}.
          * @param issuer      Unique identifier for the DPoP proof issuer, such as its client ID.
@@ -167,7 +167,7 @@ public class DPoPProtectedResourceRequestVerifier extends DPoPCommonVerifier {
          * Verifies the specified DPoP proof and its access token and JWK SHA-256 thumbprint
          * bindings.
          *
-         * @param method      The HTTP request method (case-insensitive). Must not be {@code null}.
+         * @param method      The HTTP request method (case-sensitive). Must not be {@code null}.
          * @param uri         The HTTP URI. Any query or fragment component will be stripped from it
          *                    before DPoP validation. Must not be {@code null}.
          * @param issuer      Unique identifier for the DPoP proof issuer, such as its client ID.

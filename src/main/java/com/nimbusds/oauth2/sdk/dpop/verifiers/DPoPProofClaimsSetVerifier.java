@@ -62,7 +62,7 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
         /**
          * Creates a new DPoP proof JWT claims set verifier.
          *
-         * @param acceptedMethod      The accepted HTTP request method (case- insensitive). Must not
+         * @param acceptedMethod      The accepted HTTP request method (case-sensitive). Must not
          *                            be {@code null}.
          * @param acceptedURI         The accepted endpoint URI. Any query or fragment component
          *                            will be stripped from it before performing the comparison.
@@ -110,7 +110,7 @@ class DPoPProofClaimsSetVerifier extends DefaultJWTClaimsVerifier<DPoPProofConte
         /**
          * Creates a new DPoP proof JWT claims set verifier.
          *
-         * @param acceptedMethod      The accepted HTTP request method (case- insensitive). Must not
+         * @param acceptedMethod      The accepted HTTP request method (case-sensitive). Must not
          *                            be {@code null}.
          * @param acceptedURI         The accepted endpoint URI. Any query or fragment component
          *                            will be stripped from it before performing the comparison.
