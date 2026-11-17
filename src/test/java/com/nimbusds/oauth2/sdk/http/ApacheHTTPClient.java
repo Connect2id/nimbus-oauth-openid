@@ -20,18 +20,16 @@ package com.nimbusds.oauth2.sdk.http;
 import com.nimbusds.oauth2.sdk.util.CollectionUtils;
 import com.nimbusds.oauth2.sdk.util.StringUtils;
 import net.jcip.annotations.ThreadSafe;
-import org.apache.http.Header;
-import org.apache.http.HttpEntity;
-import org.apache.http.StatusLine;
-import org.apache.http.client.methods.CloseableHttpResponse;
-import org.apache.http.client.methods.HttpUriRequest;
-import org.apache.http.client.methods.RequestBuilder;
-import org.apache.http.entity.BasicHttpEntity;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.util.EntityUtils;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.core5.http.ClassicHttpRequest;
+import org.apache.hc.core5.http.Header;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.ParseException;
+import org.apache.hc.core5.http.io.entity.ByteArrayEntity;
+import org.apache.hc.core5.http.io.entity.EntityUtils;
+import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -49,19 +47,19 @@ public class ApacheHTTPClient implements HTTPRequestSender {
         public ReadOnlyHTTPResponse send(final ReadOnlyHTTPRequest httpRequest)
                 throws IOException {
 
-                RequestBuilder builder;
+                ClassicRequestBuilder builder;
                 switch (httpRequest.getMethod()) {
                         case GET:
-                                builder = RequestBuilder.get();
+                                builder = ClassicRequestBuilder.get();
                                 break;
                         case POST:
-                                builder = RequestBuilder.post();
+                                builder = ClassicRequestBuilder.post();
                                 break;
                         case PUT:
-                                builder = RequestBuilder.put();
+                                builder = ClassicRequestBuilder.put();
                                 break;
                         case DELETE:
-                                builder = RequestBuilder.delete();
+                                builder = ClassicRequestBuilder.delete();
                                 break;
                         default:
                                 throw new IOException("Unsupported HTTP method: " + httpRequest.getMethod());
@@ -80,31 +78,31 @@ public class ApacheHTTPClient implements HTTPRequestSender {
                 }
 
                 if (httpRequest.getBody() != null) {
-                        BasicHttpEntity entity = new BasicHttpEntity();
-                        entity.setContent(new ByteArrayInputStream(httpRequest.getBody().getBytes(StandardCharsets.UTF_8)));
-                        builder.setEntity(entity);
+                        builder.setEntity(new ByteArrayEntity(httpRequest.getBody().getBytes(StandardCharsets.UTF_8), null));
                 }
 
-                HttpUriRequest request = builder.build();
+                ClassicHttpRequest request = builder.build();
 
-                CloseableHttpResponse response = httpclient.execute(request);
+                return httpclient.execute(request, response -> {
+                        HTTPResponse httpResponse = new HTTPResponse(response.getCode());
+                        httpResponse.setStatusMessage(response.getReasonPhrase());
 
-                StatusLine statusLine = response.getStatusLine();
-
-                HTTPResponse httpResponse = new HTTPResponse(statusLine.getStatusCode());
-                httpResponse.setStatusMessage(statusLine.getReasonPhrase());
-
-                for (Header header: response.getAllHeaders()) {
-                        httpResponse.setHeader(header.getName(), header.getValue());
-                }
-
-                HttpEntity httpEntity = response.getEntity();
-                if (httpEntity != null) {
-                        String body = EntityUtils.toString(httpEntity);
-                        if (StringUtils.isNotBlank(body)) {
-                                httpResponse.setBody(body);
+                        for (Header header: response.getHeaders()) {
+                                httpResponse.setHeader(header.getName(), header.getValue());
                         }
-                }
-                return httpResponse;
+
+                        HttpEntity httpEntity = response.getEntity();
+                        if (httpEntity != null) {
+                                try {
+                                        String body = EntityUtils.toString(httpEntity);
+                                        if (StringUtils.isNotBlank(body)) {
+                                                httpResponse.setBody(body);
+                                        }
+                                } catch (ParseException e) {
+                                        throw new IOException(e);
+                                }
+                        }
+                        return httpResponse;
+                });
         }
 }
