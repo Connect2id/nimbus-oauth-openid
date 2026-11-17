@@ -39,7 +39,7 @@ public class TrustMarkOwner {
 
 
         /**
-         * The trust mark owner subject.
+         * The trust mark owner.
          */
         private final Subject sub;
 
