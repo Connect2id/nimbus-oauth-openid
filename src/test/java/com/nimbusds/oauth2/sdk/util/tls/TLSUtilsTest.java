@@ -28,30 +28,53 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.util.X509CertificateUtils;
 import org.junit.jupiter.api.Test;
 
+import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLSocketFactory;
-import java.io.File;
 import java.net.URL;
 import java.security.KeyStore;
+import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 class TLSUtilsTest {
+
+
+        private List<X509Certificate> getServerCertChain()
+                throws Exception {
+
+                HttpsURLConnection connection = (HttpsURLConnection)new URL("https://connect2id.com/").openConnection();
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(10000);
+                try {
+                        connection.connect();
+                        List<X509Certificate> certChain = new ArrayList<>();
+                        for (Certificate cert: connection.getServerCertificates()) {
+                                certChain.add((X509Certificate)cert);
+                        }
+                        assertTrue(! certChain.isEmpty());
+                        return certChain;
+                } finally {
+                        connection.disconnect();
+                }
+        }
 
 
         @Test
         void httpsRequestWithCustomTrustStoreCA()
                 throws Exception {
 
-                List<X509Certificate> certChain = X509CertChainUtils.parse(new File("src/test/resources/connect2id-com-chain.pem"));
+                List<X509Certificate> certChain = getServerCertChain();
 
-                assertEquals(4, certChain.size());
+                assertTrue(certChain.size() > 1);
 
-                certChain.remove(0); // remove site cert for c2id.net
+                certChain.remove(0); // remove site cert
 
                 for (X509Certificate c: certChain) {
                         assertNotNull(c.getSubjectDN());
@@ -75,13 +98,8 @@ class TLSUtilsTest {
         void httpsRequestWithCustomTrustStoreSiteCertOnly()
                 throws Exception {
 
-                // PEM cert chain needs to be updated once a year
-                List<X509Certificate> certChain = X509CertChainUtils.parse(new File("src/test/resources/connect2id-com-chain.pem"));
-
-                assertEquals(4, certChain.size());
-
-                certChain.remove(1); // remove intermediate cert
-                certChain.remove(1); // remove root cert
+                List<X509Certificate> certChain = getServerCertChain();
+                certChain.subList(1, certChain.size()).clear(); // retain only the site cert
 
                 for (X509Certificate c: certChain) {
                         assertNotNull(c.getSubjectDN());
