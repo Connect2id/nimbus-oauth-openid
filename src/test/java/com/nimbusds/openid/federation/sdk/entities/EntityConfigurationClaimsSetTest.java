@@ -730,4 +730,124 @@ class EntityConfigurationClaimsSetTest {
                 claimsSet.setTrustMarkOwners(null);
                 assertNull(claimsSet.getTrustMarkOwners());
         }
+
+
+        @Test
+        void setAndGetTrustMarkOwnerEntries()
+                throws Exception {
+
+                EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(
+                        new EntityID("https://rp.example.com"),
+                        new Date(),
+                        new Date(new Date().getTime() + 3600 * 1000L),
+                        null);
+
+                TrustMarkType type = new TrustMarkType("https://tm.example.com/type");
+
+                RSAKey rsaJWK = new RSAKeyGenerator(2048)
+                        .keyIDFromThumbprint(true)
+                        .keyUse(KeyUse.SIGNATURE)
+                        .generate();
+
+                TrustMarkOwner owner = new TrustMarkOwner(
+                        new Subject("https://tm.example.com"),
+                        new JWKSet(rsaJWK.toPublicJWK()));
+
+                TrustMarkOwnerEntry entry = new TrustMarkOwnerEntry(type, owner);
+
+                claimsSet.setTrustMarkOwnerEntries(Collections.singletonList(entry));
+
+                List<TrustMarkOwnerEntry> entries = claimsSet.getTrustMarkOwnerEntries();
+
+                assertNotNull(entries);
+                assertEquals(1, entries.size());
+
+                TrustMarkOwnerEntry parsedEntry = entries.get(0);
+
+                assertEquals(type, parsedEntry.getType());
+                assertEquals(type, parsedEntry.getKey());
+
+                assertEquals(owner, parsedEntry.getOwner());
+                assertEquals(owner, parsedEntry.getValue());
+
+                Map<TrustMarkType, TrustMarkOwner> owners = claimsSet.getTrustMarkOwners();
+
+                assertNotNull(owners);
+                assertEquals(1, owners.size());
+                assertEquals(owner, owners.get(type));
+        }
+
+
+        @Test
+        void setTrustMarkOwnersBackedByEntries()
+                throws Exception {
+
+                EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(
+                        new EntityID("https://rp.example.com"),
+                        new Date(),
+                        new Date(new Date().getTime() + 3600 * 1000L),
+                        null);
+
+                TrustMarkType type = new TrustMarkType("https://tm.example.com/type");
+
+                RSAKey rsaJWK = new RSAKeyGenerator(2048)
+                        .keyIDFromThumbprint(true)
+                        .keyUse(KeyUse.SIGNATURE)
+                        .generate();
+
+                TrustMarkOwner owner = new TrustMarkOwner(
+                        new Subject("https://tm.example.com"),
+                        new JWKSet(rsaJWK.toPublicJWK()));
+
+                Map<TrustMarkType, TrustMarkOwner> owners = new LinkedHashMap<>();
+                owners.put(type, owner);
+
+                claimsSet.setTrustMarkOwners(owners);
+
+                List<TrustMarkOwnerEntry> entries = claimsSet.getTrustMarkOwnerEntries();
+
+                assertNotNull(entries);
+                assertEquals(1, entries.size());
+                assertEquals(type, entries.get(0).getType());
+                assertEquals(owner, entries.get(0).getOwner());
+
+                Map<TrustMarkType, TrustMarkOwner> parsedOwners = claimsSet.getTrustMarkOwners();
+
+                assertNotNull(parsedOwners);
+                assertEquals(1, parsedOwners.size());
+                assertEquals(owner, parsedOwners.get(type));
+        }
+
+
+        @Test
+        void setTrustMarkOwnerEntriesNullRemovesClaim()
+                throws Exception {
+
+                EntityConfigurationClaimsSet claimsSet = new EntityConfigurationClaimsSet(
+                        new EntityID("https://rp.example.com"),
+                        new Date(),
+                        new Date(new Date().getTime() + 3600 * 1000L),
+                        null);
+
+                TrustMarkType type = new TrustMarkType("https://tm.example.com/type");
+
+                RSAKey rsaJWK = new RSAKeyGenerator(2048)
+                        .keyIDFromThumbprint(true)
+                        .keyUse(KeyUse.SIGNATURE)
+                        .generate();
+
+                TrustMarkOwner owner = new TrustMarkOwner(
+                        new Subject("https://tm.example.com"),
+                        new JWKSet(rsaJWK.toPublicJWK()));
+
+                claimsSet.setTrustMarkOwnerEntries(Collections.singletonList(new TrustMarkOwnerEntry(type, owner)));
+
+                assertNotNull(claimsSet.getClaim(EntityConfigurationClaimsSet.TRUST_MARK_OWNERS_CLAIM_NAME));
+
+                claimsSet.setTrustMarkOwnerEntries(null);
+
+                assertNull(claimsSet.getClaim(EntityConfigurationClaimsSet.TRUST_MARK_OWNERS_CLAIM_NAME));
+                assertNull(claimsSet.getTrustMarkOwnerEntries());
+                assertNull(claimsSet.getTrustMarkOwners());
+        }
 }

@@ -499,21 +499,16 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
          */
         public Map<TrustMarkType, TrustMarkOwner> getTrustMarkOwners() {
 
-                JSONObject o = getJSONObjectClaim(TRUST_MARK_OWNERS_CLAIM_NAME);
+                List<TrustMarkOwnerEntry> entries = getTrustMarkOwnerEntries();
 
-                if (o == null) {
+                if (entries == null) {
                         return null;
                 }
 
                 Map<TrustMarkType, TrustMarkOwner> tmOwners = new LinkedHashMap<>();
 
-                for (String idString: o.keySet()) {
-                        try {
-                                tmOwners.put(TrustMarkType.parse(idString),
-                                             TrustMarkOwner.parse(JSONObjectUtils.getJSONObject(o, idString)));
-                        } catch (ParseException e) {
-                                // continue
-                        }
+                for (TrustMarkOwnerEntry en: entries) {
+                        tmOwners.put(en.getKey(), en.getValue());
                 }
 
                 return tmOwners;
@@ -528,8 +523,54 @@ public class EntityConfigurationClaimsSet extends EntityStatementClaimsSet {
         public void setTrustMarkOwners(final Map<TrustMarkType, TrustMarkOwner> tmOwners) {
 
                 if (tmOwners != null) {
-                        JSONObject jsonObject = new JSONObject();
+                        List<TrustMarkOwnerEntry> entries = new LinkedList<>();
                         for (Map.Entry<TrustMarkType, TrustMarkOwner> en: tmOwners.entrySet()) {
+                                entries.add(new TrustMarkOwnerEntry(en.getKey(), en.getValue()));
+                        }
+                        setTrustMarkOwnerEntries(entries);
+                } else {
+                        setTrustMarkOwnerEntries(null);
+                }
+        }
+
+
+        /**
+         * Gets the trust mark owner entries. Corresponds to the {@code trust_mark_owners} claim.
+         *
+         * @return The trust mark owner entries, {@code null} if not specified or parsing failed.
+         */
+        public List<TrustMarkOwnerEntry> getTrustMarkOwnerEntries() {
+
+                JSONObject o = getJSONObjectClaim(TRUST_MARK_OWNERS_CLAIM_NAME);
+
+                if (o == null) {
+                        return null;
+                }
+
+                List<TrustMarkOwnerEntry> entries = new LinkedList<>();
+
+                for (Map.Entry<String, Object> en: o.entrySet()) {
+                        try {
+                                entries.add(TrustMarkOwnerEntry.parse(en));
+                        } catch (ParseException e) {
+                                // continue
+                        }
+                }
+
+                return entries;
+        }
+
+
+        /**
+         * Sets the trust mark owner entries. Corresponds to the {@code trust_mark_owners} claim.
+         *
+         * @param entries The trust mark owner entries, {@code null} if not specified.
+         */
+        public void setTrustMarkOwnerEntries(final Collection<TrustMarkOwnerEntry> entries) {
+
+                if (entries != null) {
+                        JSONObject jsonObject = new JSONObject();
+                        for (TrustMarkOwnerEntry en: entries) {
                                 jsonObject.put(en.getKey().getValue(), en.getValue().toJSONObject());
                         }
                         setClaim(TRUST_MARK_OWNERS_CLAIM_NAME, jsonObject);
