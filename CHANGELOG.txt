@@ -2747,6 +2747,13 @@ version 11.39 (2026-11-05)
     * URIUtils.getBaseURI must preserve the path component without modification
       (iss #YVIF).
 
+version 11.39.1 (2026-11-30)
+    * Updates to com.nimbusds:nimbus-jose-jwt:10.11
+    * Updates to JSON Smart 2.6.1.
+    * Updates to BouncyCastle 1.87
+    * Updates to commons-codec:commons-codec:1.23.0
+    * Updates com.google.guava:guava:33.8.0-jre
+
 version 12.0 (unreleased)
     * Bumps compile source and target from Java 7 to Java 8.
     * Breaking change: Rewrites the OpenID Federation 1.0 implementation for
