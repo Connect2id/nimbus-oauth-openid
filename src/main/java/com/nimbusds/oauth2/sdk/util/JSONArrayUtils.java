@@ -1,7 +1,7 @@
 /*
  * oauth2-oidc-sdk
  *
- * Copyright 2012-2016, Connect2id Ltd and contributors.
+ * Copyright 2012-2026, Connect2id Ltd and contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the
@@ -24,10 +24,7 @@ import net.minidev.json.JSONObject;
 
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 
 /**
@@ -90,6 +87,26 @@ public final class JSONArrayUtils {
                 }
 
                 return stringList;
+        }
+
+
+        /**
+         * Converts the specified JSON array to a string set.
+         *
+         * @param jsonArray The JSON array. May be {@code null}.
+         *
+         * @return The corresponding string set, empty set if the JSON array is {@code null} or
+         * empty.
+         */
+        public static Set<String> toStringSet(final JSONArray jsonArray) {
+
+                List<String> stringList = toStringList(jsonArray);
+
+                if (stringList.isEmpty()) {
+                        return Collections.emptySet();
+                }
+
+                return new LinkedHashSet<>(stringList);
         }
 
 

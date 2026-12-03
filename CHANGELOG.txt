@@ -2793,6 +2793,7 @@ version 12.0 (unreleased)
       getJWEAlgList(JSONObject,String,List<JWEAlgorithm>) methods.
     * Adds static JSONObjectUtils.getJWEEncList(JSONObject,String) and
       getJWEEncList(JSONObject,String,List<EncryptionMethod>) methods.
+    * Adds static JSONArrayUtils.toStringSet method.
     * Adds static CollectionUtils.ensureNonNullItems method.
     * Adds JOSEUtils class with static ensureNoNoneJWSAlg and toStringList
       methods.

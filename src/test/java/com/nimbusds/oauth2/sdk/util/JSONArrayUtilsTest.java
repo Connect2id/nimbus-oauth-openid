@@ -24,9 +24,7 @@ import net.minidev.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -84,6 +82,72 @@ class JSONArrayUtilsTest {
         void toStringListEmptyInput() {
 
                 assertTrue(JSONArrayUtils.toStringList(new JSONArray()).isEmpty());
+        }
+
+
+        @Test
+        void toStringSet() {
+
+                JSONArray jsonArray = new JSONArray();
+                jsonArray.add("apple");
+                jsonArray.add(1);
+                jsonArray.add(true);
+
+                Set<String> stringSet = JSONArrayUtils.toStringSet(jsonArray);
+                List<String> stringList = new ArrayList<>(stringSet);
+
+                assertEquals("apple", stringList.get(0));
+                assertEquals("1", stringList.get(1));
+                assertEquals("true", stringList.get(2));
+                assertEquals(3, stringSet.size());
+        }
+
+
+        @Test
+        void toStringSetRemovesDuplicates() {
+
+                JSONArray jsonArray = new JSONArray();
+                jsonArray.add("apple");
+                jsonArray.add("pear");
+                jsonArray.add("apple");
+
+                Set<String> stringSet = JSONArrayUtils.toStringSet(jsonArray);
+                List<String> stringList = new ArrayList<>(stringSet);
+
+                assertEquals("apple", stringList.get(0));
+                assertEquals("pear", stringList.get(1));
+                assertEquals(2, stringSet.size());
+        }
+
+
+        @Test
+        void toStringSetSkipsNullItems() {
+
+                JSONArray jsonArray = new JSONArray();
+                jsonArray.add("apple");
+                jsonArray.add(null);
+                jsonArray.add("pear");
+
+                Set<String> stringSet = JSONArrayUtils.toStringSet(jsonArray);
+                List<String> stringList = new ArrayList<>(stringSet);
+
+                assertEquals("apple", stringList.get(0));
+                assertEquals("pear", stringList.get(1));
+                assertEquals(2, stringSet.size());
+        }
+
+
+        @Test
+        void toStringSetNullInput() {
+
+                assertTrue(JSONArrayUtils.toStringSet(null).isEmpty());
+        }
+
+
+        @Test
+        void toStringSetEmptyInput() {
+
+                assertTrue(JSONArrayUtils.toStringSet(new JSONArray()).isEmpty());
         }
 
 
