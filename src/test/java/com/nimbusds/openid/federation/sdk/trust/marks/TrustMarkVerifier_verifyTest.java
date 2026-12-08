@@ -34,14 +34,16 @@ import com.nimbusds.openid.federation.sdk.entities.*;
 import com.nimbusds.openid.federation.sdk.trust.InvalidTrustChainException;
 import com.nimbusds.openid.federation.sdk.trust.ResolveException;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
-import com.nimbusds.openid.federation.sdk.utils.JWTUtils;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.net.URI;
 import java.util.*;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 
@@ -67,12 +69,6 @@ class TrustMarkVerifier_verifyTest {
 
 
         private static final RSAKey WRONG_TM_SIGNING_JWK;
-
-
-        private static final RSAKey WRONG_EC_SIGNING_JWK;
-
-
-        private static final JWKSet WRONG_EC_JWK_SET;
 
 
         private static final ECKey TM_ES256_JWK;
@@ -120,12 +116,6 @@ class TrustMarkVerifier_verifyTest {
                                 .keyUse(KeyUse.SIGNATURE)
                                 .keyID("w1")
                                 .generate();
-
-                        WRONG_EC_SIGNING_JWK = new RSAKeyGenerator(2048)
-                                .keyUse(KeyUse.SIGNATURE)
-                                .keyID("w2")
-                                .generate();
-                        WRONG_EC_JWK_SET = new JWKSet(WRONG_EC_SIGNING_JWK.toPublicJWK());
 
                         TM_ES256_JWK = new ECKeyGenerator(com.nimbusds.jose.jwk.Curve.P_256)
                                 .keyUse(KeyUse.SIGNATURE)
@@ -175,6 +165,12 @@ class TrustMarkVerifier_verifyTest {
                 private Map<TrustMarkType, List<EntityID>> trustMarkIssuers;
 
 
+                private List<EntityID> authorityHints;
+
+
+                private boolean fetchEndpoint;
+
+
                 private EntityConfigurationBuilder(final EntityID entityID) {
 
                         this.entityID = entityID;
@@ -217,6 +213,18 @@ class TrustMarkVerifier_verifyTest {
                 }
 
 
+                EntityConfigurationBuilder authorityHints(final EntityID... authorityHints) {
+                        this.authorityHints = Arrays.asList(authorityHints);
+                        return this;
+                }
+
+
+                EntityConfigurationBuilder fetchEndpoint() {
+                        this.fetchEndpoint = true;
+                        return this;
+                }
+
+
                 EntityConfiguration build() {
 
                         if (signingJWK == null || jwks == null) {
@@ -236,6 +244,19 @@ class TrustMarkVerifier_verifyTest {
 
                         if (trustMarkIssuers != null) {
                                 claims.setTrustMarkIssuers(trustMarkIssuers);
+                        }
+
+                        if (authorityHints != null) {
+                                claims.setAuthorityHints(authorityHints);
+                        }
+
+                        if (fetchEndpoint) {
+                                FederationEntityMetadata metadata = new FederationEntityMetadata();
+                                metadata.setFetchEndpointURI(
+                                        URI.create(entityID.getValue() + "/fetch"));
+                                claims.setMetadata(
+                                        EntityType.FEDERATION_ENTITY,
+                                        metadata.toJSONObject());
                         }
 
                         try {
@@ -409,61 +430,85 @@ class TrustMarkVerifier_verifyTest {
         }
 
 
-        private static EntityConfiguration externalIssuerEC_jwksDoesNotMatchSigningKey() {
+        private static EntityConfiguration externalIssuerEC() {
 
-                long nowTS = DateUtils.toSecondsSinceEpoch(new Date());
-
-                try {
-                        EntityConfigurationClaimsSet claims = new EntityConfigurationClaimsSet(
-                                EXTERNAL_ISSUER_ID,
-                                DateUtils.fromSecondsSinceEpoch(nowTS),
-                                DateUtils.fromSecondsSinceEpoch(nowTS + 3600),
-                                WRONG_EC_JWK_SET.toPublicJWKSet());
-
-                        return EntityConfiguration.parse(
-                                JWTUtils.sign(
-                                        EXTERNAL_ISSUER_JWK,
-                                        JWSAlgorithm.RS256,
-                                        EntityStatement.JOSE_OBJECT_TYPE,
-                                        claims.toJWTClaimsSet()));
-                } catch (Exception e) {
-                        throw new RuntimeException(e);
-                }
+                return mockEC(EXTERNAL_ISSUER_ID)
+                        .signingJWK(EXTERNAL_ISSUER_JWK)
+                        .jwks(EXTERNAL_ISSUER_JWK_SET)
+                        .authorityHints(ANCHOR_ID)
+                        .build();
         }
 
 
-        private static TrustMarkVerifier verifier(final EntityConfigurationRetriever retriever) {
+        private static SubordinateStatement anchorAboutExternalIssuer() {
+
+                return mockSS(ANCHOR_ID, EXTERNAL_ISSUER_ID)
+                        .signedBy(ANCHOR_JWK)
+                        .subjectJwks(EXTERNAL_ISSUER_JWK_SET)
+                        .build();
+        }
+
+
+        private static EntityConfiguration anchorECForExternalIssuer(
+                final Map<TrustMarkType, List<EntityID>> trustMarkIssuers) {
+
+                return mockEC(ANCHOR_ID)
+                        .signingJWK(ANCHOR_JWK)
+                        .jwks(ANCHOR_JWK_SET)
+                        .fetchEndpoint()
+                        .trustMarkIssuers(trustMarkIssuers)
+                        .build();
+        }
+
+
+        private static EntityStatementRetriever retrieverForExternalIssuer(
+                final EntityConfiguration issuerEC)
+                throws IOException {
+
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
+                when(retriever.fetchEntityConfiguration(EXTERNAL_ISSUER_ID)).thenReturn(issuerEC);
+                when(retriever.fetchSubordinateStatement(
+                        eq(ANCHOR_ID),
+                        any(Supplier.class),
+                        eq(EXTERNAL_ISSUER_ID)))
+                        .thenReturn(anchorAboutExternalIssuer());
+                return retriever;
+        }
+
+
+        private static TrustMarkVerifier verifier(final EntityStatementRetriever retriever) {
 
                 return new TrustMarkVerifier(retriever);
         }
 
 
-        private static TrustMarkVerifier verifier(final EntityConfigurationRetriever retriever,
+        private static TrustMarkVerifier verifier(final EntityStatementRetriever retriever,
                                                   final List<JWSAlgorithm> permittedJWSAlgs) {
 
                 return new TrustMarkVerifier(retriever, permittedJWSAlgs);
         }
 
 
-        private static TrustMarkVerifier verifierWithCache(final EntityConfigurationRetriever retriever,
-                                                           final Cache<EntityID, EntityConfiguration> cache) {
-
-                return new TrustMarkVerifier(new CachingEntityConfigurationRetriever(retriever, cache));
-        }
-
-
-        private static void verifyRetrieverNeverFetched(final EntityConfigurationRetriever retriever)
+        private static void verifyRetrieverNeverFetched(final EntityStatementRetriever retriever)
                 throws IOException {
 
                 verify(retriever, never()).fetchEntityConfiguration(any(EntityID.class));
+                verify(retriever, never()).fetchSubordinateStatement(
+                        any(EntityID.class),
+                        any(Supplier.class),
+                        any(EntityID.class));
         }
 
 
-        private static void verifyRetrieverFetchedOnce(final EntityConfigurationRetriever retriever,
-                                                       final EntityID issuerID)
+        private static void verifyExternalIssuerResolvedOnce(
+                final EntityStatementRetriever retriever)
                 throws IOException {
 
-                verify(retriever, times(1)).fetchEntityConfiguration(issuerID);
+                verify(retriever, times(1)).fetchEntityConfiguration(EXTERNAL_ISSUER_ID);
+                verify(retriever, times(1)).fetchSubordinateStatement(
+                        eq(ANCHOR_ID),
+                        any(Supplier.class),
+                        eq(EXTERNAL_ISSUER_ID));
         }
 
 
@@ -481,7 +526,7 @@ class TrustMarkVerifier_verifyTest {
                         .jwks(LEAF_JWK_SET)
                         .build();
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
                 TrustMarkVerifier verifier = verifier(retriever);
 
                 assertTrue(verifier.verify(trustChain(leafEC, anchorEC), TM_TYPE).isEmpty());
@@ -513,7 +558,7 @@ class TrustMarkVerifier_verifyTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(otherTypeTrustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
                 TrustMarkVerifier verifier = verifier(retriever);
 
                 assertTrue(verifier.verify(trustChain(leafEC, anchorEC), TM_TYPE).isEmpty());
@@ -548,7 +593,7 @@ class TrustMarkVerifier_verifyTest {
                         .jwks(LEAF_JWK_SET)
                         .build();
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
 
                 try {
                         verifier(retriever).verify(trustChain(leafEC, anchorEC), null);
@@ -579,7 +624,7 @@ class TrustMarkVerifier_verifyTest {
 
                 TrustChain chain = new TrustChain(leafEC, Collections.singletonList(anchorAboutLeaf));
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
 
                 try {
                         verifier(retriever).verify(chain, TM_TYPE);
@@ -611,7 +656,7 @@ class TrustMarkVerifier_verifyTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
 
                 try {
                         verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
@@ -647,7 +692,7 @@ class TrustMarkVerifier_verifyTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
 
                 try {
                         verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
@@ -680,7 +725,7 @@ class TrustMarkVerifier_verifyTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
                 List<TrustMark> verified = verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
 
                 assertEquals(1, verified.size());
@@ -721,7 +766,7 @@ class TrustMarkVerifier_verifyTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
 
                 try {
                         verifier(retriever, FederationSettings.DEFAULT_PERMITTED_JWS_ALGS)
@@ -758,7 +803,7 @@ class TrustMarkVerifier_verifyTest {
                         .trustMarks(marks)
                         .build();
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
                 List<TrustMark> verified = verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
 
                 assertEquals(2, verified.size());
@@ -777,11 +822,7 @@ class TrustMarkVerifier_verifyTest {
                 Map<TrustMarkType, List<EntityID>> issuers = new LinkedHashMap<>();
                 issuers.put(TM_TYPE, Collections.emptyList());
 
-                EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
-                        .signingJWK(ANCHOR_JWK)
-                        .jwks(ANCHOR_JWK_SET)
-                        .trustMarkIssuers(issuers)
-                        .build();
+                EntityConfiguration anchorEC = anchorECForExternalIssuer(issuers);
 
                 EntityConfiguration leafEC = mockEC(LEAF_ID)
                         .signingJWK(LEAF_JWK)
@@ -789,19 +830,13 @@ class TrustMarkVerifier_verifyTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfiguration issuerEC = mockEC(EXTERNAL_ISSUER_ID)
-                        .signingJWK(EXTERNAL_ISSUER_JWK)
-                        .jwks(EXTERNAL_ISSUER_JWK_SET)
-                        .build();
-
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
-                when(retriever.fetchEntityConfiguration(EXTERNAL_ISSUER_ID)).thenReturn(issuerEC);
+                EntityStatementRetriever retriever = retrieverForExternalIssuer(externalIssuerEC());
 
                 List<TrustMark> verified = verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
 
                 assertEquals(1, verified.size());
                 assertEquals(trustMark.getSignedJWT().serialize(), verified.get(0).getSignedJWT().serialize());
-                verifyRetrieverFetchedOnce(retriever, EXTERNAL_ISSUER_ID);
+                verifyExternalIssuerResolvedOnce(retriever);
         }
 
 
@@ -811,11 +846,8 @@ class TrustMarkVerifier_verifyTest {
 
                 TrustMark trustMark = signedTrustMark(EXTERNAL_ISSUER_ID, LEAF_ID, EXTERNAL_ISSUER_JWK, -10, 3600L);
 
-                EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
-                        .signingJWK(ANCHOR_JWK)
-                        .jwks(ANCHOR_JWK_SET)
-                        .trustMarkIssuers(trustMarkIssuersClaim(EXTERNAL_ISSUER_ID))
-                        .build();
+                EntityConfiguration anchorEC = anchorECForExternalIssuer(
+                        trustMarkIssuersClaim(EXTERNAL_ISSUER_ID));
 
                 EntityConfiguration leafEC = mockEC(LEAF_ID)
                         .signingJWK(LEAF_JWK)
@@ -823,19 +855,13 @@ class TrustMarkVerifier_verifyTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfiguration issuerEC = mockEC(EXTERNAL_ISSUER_ID)
-                        .signingJWK(EXTERNAL_ISSUER_JWK)
-                        .jwks(EXTERNAL_ISSUER_JWK_SET)
-                        .build();
-
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
-                when(retriever.fetchEntityConfiguration(EXTERNAL_ISSUER_ID)).thenReturn(issuerEC);
+                EntityStatementRetriever retriever = retrieverForExternalIssuer(externalIssuerEC());
 
                 List<TrustMark> verified = verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
 
                 assertEquals(1, verified.size());
                 assertEquals(trustMark.getSignedJWT().serialize(), verified.get(0).getSignedJWT().serialize());
-                verifyRetrieverFetchedOnce(retriever, EXTERNAL_ISSUER_ID);
+                verifyExternalIssuerResolvedOnce(retriever);
         }
 
 
@@ -857,7 +883,7 @@ class TrustMarkVerifier_verifyTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
                 List<TrustMark> verified = verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
 
                 assertEquals(1, verified.size());
@@ -884,7 +910,7 @@ class TrustMarkVerifier_verifyTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
 
                 try {
                         verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
@@ -917,7 +943,7 @@ class TrustMarkVerifier_verifyTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
 
                 try {
                         verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
@@ -949,7 +975,7 @@ class TrustMarkVerifier_verifyTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
 
                 try {
                         verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
@@ -981,7 +1007,7 @@ class TrustMarkVerifier_verifyTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
 
                 try {
                         verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
@@ -1003,11 +1029,8 @@ class TrustMarkVerifier_verifyTest {
 
                 TrustMark trustMark = signedTrustMark(EXTERNAL_ISSUER_ID, LEAF_ID, EXTERNAL_ISSUER_JWK, -10, 3600L);
 
-                EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
-                        .signingJWK(ANCHOR_JWK)
-                        .jwks(ANCHOR_JWK_SET)
-                        .trustMarkIssuers(trustMarkIssuersClaim(EXTERNAL_ISSUER_ID))
-                        .build();
+                EntityConfiguration anchorEC = anchorECForExternalIssuer(
+                        trustMarkIssuersClaim(EXTERNAL_ISSUER_ID));
 
                 EntityConfiguration leafEC = mockEC(LEAF_ID)
                         .signingJWK(LEAF_JWK)
@@ -1018,37 +1041,33 @@ class TrustMarkVerifier_verifyTest {
                 EntityConfiguration expiredIssuerEC = mockEC(EXTERNAL_ISSUER_ID)
                         .signingJWK(EXTERNAL_ISSUER_JWK)
                         .jwks(EXTERNAL_ISSUER_JWK_SET)
+                        .authorityHints(ANCHOR_ID)
                         .issuedAtOffsetSeconds(-7200)
                         .expirationOffsetSeconds(-10)
                         .build();
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
-                when(retriever.fetchEntityConfiguration(EXTERNAL_ISSUER_ID)).thenReturn(expiredIssuerEC);
+                EntityStatementRetriever retriever = retrieverForExternalIssuer(expiredIssuerEC);
 
                 try {
                         verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
                         fail();
                 } catch (ResolveException e) {
-                        assertEquals(
-                                "Trust mark issuer entity configuration is not within its validity window",
-                                e.getMessage());
+                        assertTrue(e.getMessage().contains("Couldn't resolve trust chain"));
+                        assertTrue(e.getMessage().contains("not within its validity window"));
                 }
 
-                verifyRetrieverFetchedOnce(retriever, EXTERNAL_ISSUER_ID);
+                verify(retriever, times(1)).fetchEntityConfiguration(EXTERNAL_ISSUER_ID);
         }
 
 
         @Test
-        void verifyExternalIssuerEntityConfigurationSignatureVerificationFailed()
+        void verifyExternalIssuerTrustChainMissing()
                 throws Exception {
 
                 TrustMark trustMark = signedTrustMark(EXTERNAL_ISSUER_ID, LEAF_ID, EXTERNAL_ISSUER_JWK, -10, 3600L);
 
-                EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
-                        .signingJWK(ANCHOR_JWK)
-                        .jwks(ANCHOR_JWK_SET)
-                        .trustMarkIssuers(trustMarkIssuersClaim(EXTERNAL_ISSUER_ID))
-                        .build();
+                EntityConfiguration anchorEC = anchorECForExternalIssuer(
+                        trustMarkIssuersClaim(EXTERNAL_ISSUER_ID));
 
                 EntityConfiguration leafEC = mockEC(LEAF_ID)
                         .signingJWK(LEAF_JWK)
@@ -1056,22 +1075,25 @@ class TrustMarkVerifier_verifyTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfiguration badIssuerEC = externalIssuerEC_jwksDoesNotMatchSigningKey();
+                // Issuer EC without authority_hints — no §10 chain to the trust anchor
+                EntityConfiguration issuerECWithoutHints = mockEC(EXTERNAL_ISSUER_ID)
+                        .signingJWK(EXTERNAL_ISSUER_JWK)
+                        .jwks(EXTERNAL_ISSUER_JWK_SET)
+                        .build();
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
-                when(retriever.fetchEntityConfiguration(EXTERNAL_ISSUER_ID)).thenReturn(badIssuerEC);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
+                when(retriever.fetchEntityConfiguration(EXTERNAL_ISSUER_ID))
+                        .thenReturn(issuerECWithoutHints);
 
                 try {
                         verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
                         fail();
                 } catch (ResolveException e) {
-                        assertEquals(
-                                "Invalid trust mark issuer entity configuration: JWT rejected: Another JOSE algorithm expected, or no matching key(s) found",
-                                e.getMessage()
-                        );
+                        assertTrue(e.getMessage().contains("Couldn't resolve trust chain"));
+                        assertTrue(e.getMessage().contains("no authority_hints"));
                 }
 
-                verifyRetrieverFetchedOnce(retriever, EXTERNAL_ISSUER_ID);
+                verify(retriever, times(1)).fetchEntityConfiguration(EXTERNAL_ISSUER_ID);
         }
 
 
@@ -1081,11 +1103,8 @@ class TrustMarkVerifier_verifyTest {
 
                 TrustMark trustMark = signedTrustMark(EXTERNAL_ISSUER_ID, LEAF_ID, EXTERNAL_ISSUER_JWK, -10, 3600L);
 
-                EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
-                        .signingJWK(ANCHOR_JWK)
-                        .jwks(ANCHOR_JWK_SET)
-                        .trustMarkIssuers(trustMarkIssuersClaim(EXTERNAL_ISSUER_ID))
-                        .build();
+                EntityConfiguration anchorEC = anchorECForExternalIssuer(
+                        trustMarkIssuersClaim(EXTERNAL_ISSUER_ID));
 
                 EntityConfiguration leafEC = mockEC(LEAF_ID)
                         .signingJWK(LEAF_JWK)
@@ -1093,7 +1112,7 @@ class TrustMarkVerifier_verifyTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
                 when(retriever.fetchEntityConfiguration(EXTERNAL_ISSUER_ID))
                         .thenThrow(new IOException("Fetch failed"));
 
@@ -1101,10 +1120,11 @@ class TrustMarkVerifier_verifyTest {
                         verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
                         fail();
                 } catch (ResolveException e) {
-                        assertEquals("Fetch failed", e.getMessage());
+                        assertTrue(e.getMessage().contains("Couldn't resolve trust chain"));
+                        assertTrue(e.getMessage().contains("Fetch failed"));
                 }
 
-                verifyRetrieverFetchedOnce(retriever, EXTERNAL_ISSUER_ID);
+                verify(retriever, times(1)).fetchEntityConfiguration(EXTERNAL_ISSUER_ID);
         }
 
 
@@ -1115,11 +1135,8 @@ class TrustMarkVerifier_verifyTest {
                 TrustMark trustMark1 = signedTrustMark(EXTERNAL_ISSUER_ID, LEAF_ID, EXTERNAL_ISSUER_JWK, -20, 3600L);
                 TrustMark trustMark2 = signedTrustMark(EXTERNAL_ISSUER_ID, LEAF_ID, EXTERNAL_ISSUER_JWK, -10, 7200L);
 
-                EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
-                        .signingJWK(ANCHOR_JWK)
-                        .jwks(ANCHOR_JWK_SET)
-                        .trustMarkIssuers(trustMarkIssuersClaim(EXTERNAL_ISSUER_ID))
-                        .build();
+                EntityConfiguration anchorEC = anchorECForExternalIssuer(
+                        trustMarkIssuersClaim(EXTERNAL_ISSUER_ID));
 
                 EntityConfiguration leafEC = mockEC(LEAF_ID)
                         .signingJWK(LEAF_JWK)
@@ -1129,18 +1146,12 @@ class TrustMarkVerifier_verifyTest {
                                 new TrustMarkEntry(trustMark2)))
                         .build();
 
-                EntityConfiguration issuerEC = mockEC(EXTERNAL_ISSUER_ID)
-                        .signingJWK(EXTERNAL_ISSUER_JWK)
-                        .jwks(EXTERNAL_ISSUER_JWK_SET)
-                        .build();
-
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
-                when(retriever.fetchEntityConfiguration(EXTERNAL_ISSUER_ID)).thenReturn(issuerEC);
+                EntityStatementRetriever retriever = retrieverForExternalIssuer(externalIssuerEC());
 
                 List<TrustMark> verified = verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
 
                 assertEquals(2, verified.size());
-                verifyRetrieverFetchedOnce(retriever, EXTERNAL_ISSUER_ID);
+                verifyExternalIssuerResolvedOnce(retriever);
         }
 
 
@@ -1150,11 +1161,8 @@ class TrustMarkVerifier_verifyTest {
 
                 TrustMark trustMark = signedTrustMark(EXTERNAL_ISSUER_ID, LEAF_ID, EXTERNAL_ISSUER_JWK, -10, 3600L);
 
-                EntityConfiguration anchorEC = mockEC(ANCHOR_ID)
-                        .signingJWK(ANCHOR_JWK)
-                        .jwks(ANCHOR_JWK_SET)
-                        .trustMarkIssuers(trustMarkIssuersClaim(EXTERNAL_ISSUER_ID))
-                        .build();
+                EntityConfiguration anchorEC = anchorECForExternalIssuer(
+                        trustMarkIssuersClaim(EXTERNAL_ISSUER_ID));
 
                 EntityConfiguration leafEC = mockEC(LEAF_ID)
                         .signingJWK(LEAF_JWK)
@@ -1162,10 +1170,7 @@ class TrustMarkVerifier_verifyTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfiguration issuerEC = mockEC(EXTERNAL_ISSUER_ID)
-                        .signingJWK(EXTERNAL_ISSUER_JWK)
-                        .jwks(EXTERNAL_ISSUER_JWK_SET)
-                        .build();
+                EntityConfiguration issuerEC = externalIssuerEC();
 
                 TestCache cache = new TestCache();
                 cache.put(
@@ -1173,13 +1178,42 @@ class TrustMarkVerifier_verifyTest {
                         issuerEC,
                         issuerEC.getClaimsSet().getExpirationTime());
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
-                TrustMarkVerifier verifier = verifierWithCache(retriever, cache);
+                EntityStatementRetriever underlying = mock(EntityStatementRetriever.class);
+                when(underlying.fetchSubordinateStatement(
+                        eq(ANCHOR_ID),
+                        any(Supplier.class),
+                        eq(EXTERNAL_ISSUER_ID)))
+                        .thenReturn(anchorAboutExternalIssuer());
 
-                List<TrustMark> verified = verifier.verify(trustChain(leafEC, anchorEC), TM_TYPE);
+                EntityConfigurationRetriever cachedECRetriever =
+                        new CachingEntityConfigurationRetriever(underlying, cache);
+
+                EntityStatementRetriever retriever = new EntityStatementRetriever() {
+                        @Override
+                        public EntityConfiguration fetchEntityConfiguration(final EntityID target)
+                                throws IOException {
+                                return cachedECRetriever.fetchEntityConfiguration(target);
+                        }
+
+                        @Override
+                        public SubordinateStatement fetchSubordinateStatement(
+                                final EntityID issuer,
+                                final Supplier<URI> fetchEndpointResolver,
+                                final EntityID subject)
+                                throws IOException {
+                                return underlying.fetchSubordinateStatement(
+                                        issuer, fetchEndpointResolver, subject);
+                        }
+                };
+
+                List<TrustMark> verified = verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
 
                 assertEquals(1, verified.size());
-                verifyRetrieverNeverFetched(retriever);
+                verify(underlying, never()).fetchEntityConfiguration(any(EntityID.class));
+                verify(underlying, times(1)).fetchSubordinateStatement(
+                        eq(ANCHOR_ID),
+                        any(Supplier.class),
+                        eq(EXTERNAL_ISSUER_ID));
         }
 
 
@@ -1204,7 +1238,7 @@ class TrustMarkVerifier_verifyTest {
                                 new TrustMarkEntry(validTrustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
 
                 try {
                         verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
