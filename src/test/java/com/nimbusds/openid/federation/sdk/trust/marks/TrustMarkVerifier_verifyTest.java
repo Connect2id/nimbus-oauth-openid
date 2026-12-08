@@ -31,6 +31,7 @@ import com.nimbusds.oauth2.sdk.id.Subject;
 import com.nimbusds.oauth2.sdk.util.cache.Cache;
 import com.nimbusds.openid.federation.sdk.FederationSettings;
 import com.nimbusds.openid.federation.sdk.entities.*;
+import com.nimbusds.openid.federation.sdk.policy.constraints.Constraints;
 import com.nimbusds.openid.federation.sdk.trust.InvalidTrustChainException;
 import com.nimbusds.openid.federation.sdk.trust.ResolveException;
 import com.nimbusds.openid.federation.sdk.trust.TrustChain;
@@ -283,6 +284,9 @@ class TrustMarkVerifier_verifyTest {
                 private JWKSet subjectJwks;
 
 
+                private Constraints constraints;
+
+
                 private SubordinateStatementBuilder(final EntityID issuer, final EntityID subject) {
 
                         this.issuer = issuer;
@@ -302,6 +306,12 @@ class TrustMarkVerifier_verifyTest {
                 }
 
 
+                SubordinateStatementBuilder constraints(final Constraints constraints) {
+                        this.constraints = constraints;
+                        return this;
+                }
+
+
                 SubordinateStatement build() {
 
                         if (signingJWK == null || subjectJwks == null) {
@@ -315,6 +325,10 @@ class TrustMarkVerifier_verifyTest {
                                 DateUtils.fromSecondsSinceEpoch(nowTS),
                                 DateUtils.fromSecondsSinceEpoch(nowTS + 3600),
                                 subjectJwks.toPublicJWKSet());
+
+                        if (constraints != null) {
+                                claims.setConstraints(constraints);
+                        }
 
                         try {
                                 return SubordinateStatement.sign(claims, signingJWK);
@@ -862,6 +876,62 @@ class TrustMarkVerifier_verifyTest {
                 assertEquals(1, verified.size());
                 assertEquals(trustMark.getSignedJWT().serialize(), verified.get(0).getSignedJWT().serialize());
                 verifyExternalIssuerResolvedOnce(retriever);
+        }
+
+
+        @Test
+        void verifyExternalIssuerWithZeroMaxPathLengthFromImmediateSuperior()
+                throws Exception {
+
+                EntityID intermediateID = new EntityID("https://intermediate.example.com");
+                RSAKey intermediateJWK = new RSAKeyGenerator(2048)
+                        .keyUse(KeyUse.SIGNATURE)
+                        .keyID("intermediate")
+                        .generate();
+                JWKSet intermediateJWKSet = new JWKSet(intermediateJWK.toPublicJWK());
+
+                TrustMark trustMark = signedTrustMark(EXTERNAL_ISSUER_ID, LEAF_ID, EXTERNAL_ISSUER_JWK, -10, 3600L);
+                EntityConfiguration anchorEC = anchorECForExternalIssuer(trustMarkIssuersClaim(EXTERNAL_ISSUER_ID));
+                EntityConfiguration leafEC = mockEC(LEAF_ID)
+                        .signingJWK(LEAF_JWK)
+                        .jwks(LEAF_JWK_SET)
+                        .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
+                        .build();
+
+                EntityConfiguration issuerEC = mockEC(EXTERNAL_ISSUER_ID)
+                        .signingJWK(EXTERNAL_ISSUER_JWK)
+                        .jwks(EXTERNAL_ISSUER_JWK_SET)
+                        .authorityHints(intermediateID)
+                        .build();
+                EntityConfiguration intermediateEC = mockEC(intermediateID)
+                        .signingJWK(intermediateJWK)
+                        .jwks(intermediateJWKSet)
+                        .authorityHints(ANCHOR_ID)
+                        .fetchEndpoint()
+                        .build();
+
+                SubordinateStatement intermediateAboutIssuer = mockSS(intermediateID, EXTERNAL_ISSUER_ID)
+                        .signedBy(intermediateJWK)
+                        .subjectJwks(EXTERNAL_ISSUER_JWK_SET)
+                        .constraints(new Constraints(0))
+                        .build();
+                SubordinateStatement anchorAboutIntermediate = mockSS(ANCHOR_ID, intermediateID)
+                        .signedBy(ANCHOR_JWK)
+                        .subjectJwks(intermediateJWKSet)
+                        .build();
+
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
+                when(retriever.fetchEntityConfiguration(EXTERNAL_ISSUER_ID)).thenReturn(issuerEC);
+                when(retriever.fetchEntityConfiguration(intermediateID)).thenReturn(intermediateEC);
+                when(retriever.fetchSubordinateStatement(eq(intermediateID), any(Supplier.class), eq(EXTERNAL_ISSUER_ID)))
+                        .thenReturn(intermediateAboutIssuer);
+                when(retriever.fetchSubordinateStatement(eq(ANCHOR_ID), any(Supplier.class), eq(intermediateID)))
+                        .thenReturn(anchorAboutIntermediate);
+
+                List<TrustMark> verified = verifier(retriever).verify(trustChain(leafEC, anchorEC), TM_TYPE);
+
+                assertEquals(1, verified.size());
+                assertEquals(trustMark.getSignedJWT().serialize(), verified.get(0).getSignedJWT().serialize());
         }
 
 
