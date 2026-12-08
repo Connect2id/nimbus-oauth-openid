@@ -32,10 +32,14 @@ import com.nimbusds.openid.federation.sdk.trust.TrustChain;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.net.URI;
 import java.util.*;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 
@@ -157,6 +161,12 @@ class TrustMarkVerifier_delegationTest {
                 private Map<TrustMarkType, TrustMarkOwner> trustMarkOwners;
 
 
+                private List<EntityID> authorityHints;
+
+
+                private boolean fetchEndpoint;
+
+
                 private EntityConfigurationBuilder(final EntityID entityID) {
 
                         this.entityID = entityID;
@@ -193,6 +203,18 @@ class TrustMarkVerifier_delegationTest {
                 }
 
 
+                EntityConfigurationBuilder authorityHints(final EntityID... authorityHints) {
+                        this.authorityHints = Arrays.asList(authorityHints);
+                        return this;
+                }
+
+
+                EntityConfigurationBuilder fetchEndpoint() {
+                        this.fetchEndpoint = true;
+                        return this;
+                }
+
+
                 EntityConfiguration build() {
 
                         if (signingJWK == null || jwks == null) {
@@ -216,6 +238,19 @@ class TrustMarkVerifier_delegationTest {
 
                         if (trustMarkOwners != null) {
                                 claims.setTrustMarkOwners(trustMarkOwners);
+                        }
+
+                        if (authorityHints != null) {
+                                claims.setAuthorityHints(authorityHints);
+                        }
+
+                        if (fetchEndpoint) {
+                                FederationEntityMetadata metadata = new FederationEntityMetadata();
+                                metadata.setFetchEndpointURI(
+                                        URI.create(entityID.getValue() + "/fetch"));
+                                claims.setMetadata(
+                                        EntityType.FEDERATION_ENTITY,
+                                        metadata.toJSONObject());
                         }
 
                         try {
@@ -389,30 +424,49 @@ class TrustMarkVerifier_delegationTest {
                 return mockEC(EXTERNAL_ISSUER_ID)
                         .signingJWK(EXTERNAL_ISSUER_JWK)
                         .jwks(EXTERNAL_ISSUER_JWK_SET)
+                        .authorityHints(ANCHOR_ID)
                         .build();
         }
 
 
-        private static EntityConfigurationRetriever retrieverReturningExternalIssuerEC()
+        private static SubordinateStatement anchorAboutExternalIssuer() {
+
+                return mockSS(ANCHOR_ID, EXTERNAL_ISSUER_ID)
+                        .signedBy(ANCHOR_JWK)
+                        .subjectJwks(EXTERNAL_ISSUER_JWK_SET)
+                        .build();
+        }
+
+
+        private static EntityStatementRetriever retrieverReturningExternalIssuerEC()
                 throws IOException {
 
-                EntityConfigurationRetriever retriever = mock(EntityConfigurationRetriever.class);
+                EntityStatementRetriever retriever = mock(EntityStatementRetriever.class);
                 when(retriever.fetchEntityConfiguration(EXTERNAL_ISSUER_ID)).thenReturn(externalIssuerEC());
+                when(retriever.fetchSubordinateStatement(
+                        eq(ANCHOR_ID),
+                        any(Supplier.class),
+                        eq(EXTERNAL_ISSUER_ID)))
+                        .thenReturn(anchorAboutExternalIssuer());
                 return retriever;
         }
 
 
-        private static TrustMarkVerifier verifier(final EntityConfigurationRetriever retriever) {
+        private static TrustMarkVerifier verifier(final EntityStatementRetriever retriever) {
 
                 return new TrustMarkVerifier(retriever);
         }
 
 
-        private static void verifyRetrieverFetchedOnce(final EntityConfigurationRetriever retriever,
-                                                       final EntityID issuerID)
+        private static void verifyExternalIssuerResolvedOnce(
+                final EntityStatementRetriever retriever)
                 throws IOException {
 
-                verify(retriever, times(1)).fetchEntityConfiguration(issuerID);
+                verify(retriever, times(1)).fetchEntityConfiguration(EXTERNAL_ISSUER_ID);
+                verify(retriever, times(1)).fetchSubordinateStatement(
+                        eq(ANCHOR_ID),
+                        any(Supplier.class),
+                        eq(EXTERNAL_ISSUER_ID));
         }
 
 
@@ -421,6 +475,7 @@ class TrustMarkVerifier_delegationTest {
                 return mockEC(ANCHOR_ID)
                         .signingJWK(ANCHOR_JWK)
                         .jwks(ANCHOR_JWK_SET)
+                        .fetchEndpoint()
                         .trustMarkIssuers(trustMarkIssuersClaim(EXTERNAL_ISSUER_ID))
                         .trustMarkOwners(trustMarkOwnersClaim(OWNER_ID))
                         .build();
@@ -432,6 +487,7 @@ class TrustMarkVerifier_delegationTest {
                 return mockEC(ANCHOR_ID)
                         .signingJWK(ANCHOR_JWK)
                         .jwks(ANCHOR_JWK_SET)
+                        .fetchEndpoint()
                         .trustMarkIssuers(trustMarkIssuersClaim(EXTERNAL_ISSUER_ID))
                         .build();
         }
@@ -450,12 +506,12 @@ class TrustMarkVerifier_delegationTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = retrieverReturningExternalIssuerEC();
+                EntityStatementRetriever retriever = retrieverReturningExternalIssuerEC();
                 List<TrustMark> verified = verifier(retriever).verify(trustChain(leafEC, anchorECWithOwners()), TM_TYPE);
 
                 assertEquals(1, verified.size());
                 assertEquals(trustMark.getSignedJWT().serialize(), verified.get(0).getSignedJWT().serialize());
-                verifyRetrieverFetchedOnce(retriever, EXTERNAL_ISSUER_ID);
+                verifyExternalIssuerResolvedOnce(retriever);
         }
 
 
@@ -472,11 +528,11 @@ class TrustMarkVerifier_delegationTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = retrieverReturningExternalIssuerEC();
+                EntityStatementRetriever retriever = retrieverReturningExternalIssuerEC();
                 List<TrustMark> verified = verifier(retriever).verify(trustChain(leafEC, anchorECWithOwners()), TM_TYPE);
 
                 assertEquals(1, verified.size());
-                verifyRetrieverFetchedOnce(retriever, EXTERNAL_ISSUER_ID);
+                verifyExternalIssuerResolvedOnce(retriever);
         }
 
 
@@ -492,7 +548,7 @@ class TrustMarkVerifier_delegationTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = retrieverReturningExternalIssuerEC();
+                EntityStatementRetriever retriever = retrieverReturningExternalIssuerEC();
 
                 try {
                         verifier(retriever).verify(trustChain(leafEC, anchorECWithOwners()), TM_TYPE);
@@ -501,7 +557,7 @@ class TrustMarkVerifier_delegationTest {
                         assertEquals("Trust mark must contain a delegation claim", e.getMessage());
                 }
 
-                verifyRetrieverFetchedOnce(retriever, EXTERNAL_ISSUER_ID);
+                verifyExternalIssuerResolvedOnce(retriever);
         }
 
 
@@ -518,7 +574,7 @@ class TrustMarkVerifier_delegationTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = retrieverReturningExternalIssuerEC();
+                EntityStatementRetriever retriever = retrieverReturningExternalIssuerEC();
 
                 try {
                         verifier(retriever).verify(trustChain(leafEC, anchorECWithoutOwners()), TM_TYPE);
@@ -529,7 +585,7 @@ class TrustMarkVerifier_delegationTest {
                                 e.getMessage());
                 }
 
-                verifyRetrieverFetchedOnce(retriever, EXTERNAL_ISSUER_ID);
+                verifyExternalIssuerResolvedOnce(retriever);
         }
 
 
@@ -547,7 +603,7 @@ class TrustMarkVerifier_delegationTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = retrieverReturningExternalIssuerEC();
+                EntityStatementRetriever retriever = retrieverReturningExternalIssuerEC();
 
                 try {
                         verifier(retriever).verify(trustChain(leafEC, anchorECWithOwners()), TM_TYPE);
@@ -556,7 +612,7 @@ class TrustMarkVerifier_delegationTest {
                         assertEquals("Trust mark issuer does not match delegation subject", e.getMessage());
                 }
 
-                verifyRetrieverFetchedOnce(retriever, EXTERNAL_ISSUER_ID);
+                verifyExternalIssuerResolvedOnce(retriever);
         }
 
 
@@ -574,7 +630,7 @@ class TrustMarkVerifier_delegationTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = retrieverReturningExternalIssuerEC();
+                EntityStatementRetriever retriever = retrieverReturningExternalIssuerEC();
 
                 try {
                         verifier(retriever).verify(trustChain(leafEC, anchorECWithOwners()), TM_TYPE);
@@ -583,7 +639,7 @@ class TrustMarkVerifier_delegationTest {
                         assertEquals("Trust mark owner does not match delegation issuer", e.getMessage());
                 }
 
-                verifyRetrieverFetchedOnce(retriever, EXTERNAL_ISSUER_ID);
+                verifyExternalIssuerResolvedOnce(retriever);
         }
 
 
@@ -608,7 +664,7 @@ class TrustMarkVerifier_delegationTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = retrieverReturningExternalIssuerEC();
+                EntityStatementRetriever retriever = retrieverReturningExternalIssuerEC();
 
                 try {
                         verifier(retriever).verify(trustChain(leafEC, anchorECWithOwners()), TM_TYPE);
@@ -617,7 +673,7 @@ class TrustMarkVerifier_delegationTest {
                         assertEquals("Trust mark type does not match delegation trust_mark_type", e.getMessage());
                 }
 
-                verifyRetrieverFetchedOnce(retriever, EXTERNAL_ISSUER_ID);
+                verifyExternalIssuerResolvedOnce(retriever);
         }
 
 
@@ -634,7 +690,7 @@ class TrustMarkVerifier_delegationTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = retrieverReturningExternalIssuerEC();
+                EntityStatementRetriever retriever = retrieverReturningExternalIssuerEC();
 
                 try {
                         verifier(retriever).verify(trustChain(leafEC, anchorECWithOwners()), TM_TYPE);
@@ -643,7 +699,7 @@ class TrustMarkVerifier_delegationTest {
                         assertEquals("Trust mark delegation is not within its validity window", e.getMessage());
                 }
 
-                verifyRetrieverFetchedOnce(retriever, EXTERNAL_ISSUER_ID);
+                verifyExternalIssuerResolvedOnce(retriever);
         }
 
 
@@ -661,7 +717,7 @@ class TrustMarkVerifier_delegationTest {
                         .trustMarks(Collections.singletonList(new TrustMarkEntry(trustMark)))
                         .build();
 
-                EntityConfigurationRetriever retriever = retrieverReturningExternalIssuerEC();
+                EntityStatementRetriever retriever = retrieverReturningExternalIssuerEC();
 
                 try {
                         verifier(retriever).verify(trustChain(leafEC, anchorECWithOwners()), TM_TYPE);
@@ -673,6 +729,6 @@ class TrustMarkVerifier_delegationTest {
                         );
                 }
 
-                verifyRetrieverFetchedOnce(retriever, EXTERNAL_ISSUER_ID);
+                verifyExternalIssuerResolvedOnce(retriever);
         }
 }
