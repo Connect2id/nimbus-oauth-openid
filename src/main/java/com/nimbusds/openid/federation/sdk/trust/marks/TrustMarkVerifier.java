@@ -158,8 +158,6 @@ public class TrustMarkVerifier {
                 TrustMarkOwner trustMarkOwner = trustMarkOwners != null ? trustMarkOwners.get(type) : null;
                 List<EntityID> trustedIssuers = trustMarkIssuers.get(type);
                 EntityID leafSubjectID = leafEC.getClaimsSet().getSubjectEntityID();
-                EntityID anchorID = anchorEC.getClaimsSet().getSubjectEntityID();
-                JWKSet anchorJWKSet = anchorEC.getClaimsSet().getJWKSet();
                 Date now = new Date();
                 Map<EntityID, JWKSet> issuerJWKSets = new HashMap<>();
                 List<TrustMark> verifiedTrustMarks = new ArrayList<>(trustMarks.size());
@@ -169,8 +167,6 @@ public class TrustMarkVerifier {
                                 trustMark,
                                 leafSubjectID,
                                 anchorEC,
-                                anchorID,
-                                anchorJWKSet,
                                 trustMarkOwner,
                                 trustedIssuers,
                                 now,
@@ -184,8 +180,6 @@ public class TrustMarkVerifier {
         private TrustMark verifyTrustMark(final TrustMark trustMark,
                                           final EntityID leafSubjectID,
                                           final EntityConfiguration anchorEC,
-                                          final EntityID anchorID,
-                                          final JWKSet anchorJWKSet,
                                           final TrustMarkOwner trustMarkOwner,
                                           final List<EntityID> trustedIssuers,
                                           final Date now,
@@ -213,8 +207,6 @@ public class TrustMarkVerifier {
                 JWKSet issuerJWKSet = resolveIssuerJWKSet(
                         issuerID,
                         anchorEC,
-                        anchorID,
-                        anchorJWKSet,
                         issuerJWKSets);
                 verifySignature(trustMark, issuerJWKSet, permittedJWSAlgs, "Invalid trust mark");
 
@@ -237,8 +229,6 @@ public class TrustMarkVerifier {
 
         private JWKSet resolveIssuerJWKSet(final EntityID issuerID,
                                            final EntityConfiguration anchorEC,
-                                           final EntityID anchorID,
-                                           final JWKSet anchorJWKSet,
                                            final Map<EntityID, JWKSet> issuerJWKSets)
                 throws ResolveException, JOSEException {
 
@@ -248,8 +238,8 @@ public class TrustMarkVerifier {
                         return issuerJWKSet;
                 }
 
-                if (issuerID.equals(anchorID)) {
-                        issuerJWKSet = anchorJWKSet;
+                if (issuerID.equals(anchorEC.getClaimsSet().getSubjectEntityID())) {
+                        issuerJWKSet = anchorEC.getClaimsSet().getJWKSet();
                 } else {
                         issuerJWKSet = resolveIssuerJWKSetViaTrustChain(issuerID, anchorEC);
                 }
