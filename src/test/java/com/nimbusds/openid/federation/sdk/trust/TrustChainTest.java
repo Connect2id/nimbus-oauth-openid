@@ -1135,6 +1135,57 @@ public class TrustChainTest {
 
 
         @Test
+        void constructorWithImmediateSuperiorMaxPathLengthZero()
+                throws Exception {
+
+                // Immediate superior of the leaf may set max_path_length=0 (no
+                // intermediates between that superior and the leaf).
+                EntityConfiguration leafEC = mockLeafEC();
+
+                SubordinateStatementClaimsSet intClaimsAboutLeaf = mockIntAboutLeafClaims();
+                intClaimsAboutLeaf.setConstraints(new Constraints(0));
+                SubordinateStatement intStmtAboutLeaf = mockSS()
+                        .claimsSet(intClaimsAboutLeaf)
+                        .signingJWK(INTERMEDIATE_RSA_JWK)
+                        .build();
+
+                SubordinateStatement anchorStmtAboutInt = mockAnchorAboutInt();
+
+                TrustChain trustChain = new TrustChain(
+                        leafEC,
+                        Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt));
+
+                assertEquals(2, trustChain.getSubordinateStatements().size());
+                assertEquals(ANCHOR_ID, trustChain.getTrustAnchorEntityID());
+        }
+
+
+        @Test
+        void constructorWithMaxPathLengthSkipsStatementsWithoutConstraints()
+                throws Exception {
+
+                // Statements without constraints must still advance the path-length
+                // counter so a later superior sees the correct intermediate count.
+                EntityConfiguration leafEC = mockLeafEC();
+
+                SubordinateStatement intStmtAboutLeaf = mockIntAboutLeaf();
+
+                SubordinateStatementClaimsSet anchorClaimsAboutInt = mockAnchorAboutIntClaims();
+                anchorClaimsAboutInt.setConstraints(new Constraints(1));
+                SubordinateStatement anchorStmtAboutInt = mockSS()
+                        .claimsSet(anchorClaimsAboutInt)
+                        .signingJWK(ANCHOR_RSA_JWK)
+                        .build();
+
+                TrustChain trustChain = new TrustChain(
+                        leafEC,
+                        Arrays.asList(intStmtAboutLeaf, anchorStmtAboutInt));
+
+                assertEquals(2, trustChain.getSubordinateStatements().size());
+        }
+
+
+        @Test
         void constructorWithIntermediateViolatedEntityTypeConstraint() {
 
                 EntityConfiguration leafEC = mockLeafEC();

@@ -149,17 +149,17 @@ public final class TrustChain {
 
                 // Check the constraints
 
-                // constraints.max_path_length
-                int currentLength = sss.size() - 1;
+                // constraints.max_path_length — Intermediate Entities between the
+                // statement issuer and the trust chain subject. The list walks from the
+                // immediate superior toward the trust anchor, so the counter starts at
+                // zero and increases at every hop.
+                int currentLength = 0;
                 for (SubordinateStatement ss: sss) {
                         Constraints constraints = ss.getClaimsSet().getConstraints();
-                        if (constraints == null) {
-                                continue;
-                        }
-                        if (!constraints.isPermitted(currentLength)) {
+                        if (constraints != null && !constraints.isPermitted(currentLength)) {
                                 throw invalidTrustChainException("Violated max_path_length constraint");
                         }
-                        currentLength--;
+                        currentLength++;
                 }
 
                 // constraints.naming_constraints
